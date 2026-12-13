@@ -11,7 +11,8 @@ that we all used identical data.
 2. Under **FRED-MD → Monthly**, download either the current vintage or a specific month
    (recent months are listed individually; older ones are in the "historical vintages" zip files).
 3. The appendix with series descriptions, groups and tcodes ("FRED-MD Appendix") is on the same
-   page. Its contents are already in `data/metadata/fredmd_series.csv`.
+   page. A copy is committed in `data/metadata/FRED-MD Appendix/` and is used for every vintage;
+   `data/metadata/fredmd_series.csv` is built from it.
 
 ## Naming rule
 

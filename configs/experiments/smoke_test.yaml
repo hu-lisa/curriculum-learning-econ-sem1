@@ -1,0 +1,17 @@
+# Tiny CPU sanity run (~2 minutes): 1 target, 3 selectors, k in {0, 5}, 1 seed, 3 epochs.
+# tests/test_smoke_end_to_end.py runs this file on a synthetic vintage it generates itself.
+name: smoke_test
+data:
+  vintage: data/raw/fred-md-2026-11.csv
+  targets: [INDPRO]
+selection:
+  selector: [dtw, correlation, random_k]
+  params:
+    dtw: {save_paths_top_n: 2}
+    random_k: {n_draws: 2}
+  cutoff: {type: top_k, k: [0, 5]}
+training:
+  epochs: 3
+  patience: 2
+  device: cpu
+seeds: [0]

@@ -33,6 +33,10 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]
 
+[tool.ruff.lint.pycodestyle]
+# the formatter wraps code at 100; long strings and docstrings may run to 110
+max-line-length = 110
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning"]

@@ -59,7 +59,9 @@ def git_commit(repo_dir: str | Path | None = None) -> str:
         return "unknown"
 
 
-def package_versions(names: tuple[str, ...] = ("fredpipe", "basicts", "torch", "numpy", "pandas")) -> dict:
+def package_versions(
+    names: tuple[str, ...] = ("fredpipe", "basicts", "torch", "numpy", "pandas"),
+) -> dict:
     """Installed versions of the packages that affect results."""
     out = {}
     for n in names:

@@ -1,0 +1,77 @@
+# fredpipe defaults. Every experiment YAML is merged over this file; unknown keys are an error.
+# Keys marked "sweepable" may be given as a list; each value becomes separate runs.
+# Change these values only after the team agrees (README §6, ground rules).
+
+name: null                               # experiment name (required in the experiment YAML) → outputs/runs/<name>/
+
+data:
+  vintage: data/raw/fred-md-2026-11.csv  # pinned FRED-MD vintage CSV (see data/raw/README.md); SHA-256 is recorded
+  metadata: data/metadata/fredmd_series.csv   # series table: mnemonic, description, group_id, group_name, tcode
+  recessions: data/metadata/nber_recessions.csv  # NBER peak/trough months used for sub-period scores
+  targets: [INDPRO]                      # series to forecast (sweepable)
+  candidates:                            # candidate pool rule (F4)
+    rule: all                            # all | exclude_target_group | only_groups | list
+    groups: null                         # group ids for rule=only_groups, e.g. [1, 2]
+    series: null                         # mnemonics for rule=list, e.g. [PAYEMS, UNRATE]
+  start: 1960-01                         # first month of the panel (after transforms; must leave 2 months for tcodes)
+  end: 2024-12                           # last month of the panel = last test month
+  train_end: 2004-12                     # last training month (inclusive)
+  val_end: 2014-12                       # last validation month (inclusive); test = (val_end, end]
+  split_ratios: null                     # optional [train, val, test] shares; if set, overrides train_end/val_end
+
+cleaning:
+  outliers: iqr10                        # iqr10 = values > 10 IQR from the train median become missing | none
+  missing: ffill                         # ffill = forward fill inside each split | drop_rows = trim leading months instead
+  max_missing_train: 0.10                # drop series whose share of missing training months exceeds this
+  require_full_test: true                # drop series with any missing value in val/test after filling
+
+selection:
+  selector: [dtw]                        # registered selector name(s) (sweepable)
+  params:                                # per-selector parameters, keyed by selector name
+    dtw:
+      view: log_levels                   # data view: levels | log_levels | transformed
+      scaling: znorm                     # znorm (own training mean/sd) | none
+      distance: franses_wiemann          # point distance: abs | squared | franses_wiemann
+      fw_weights: {local: 1.0, global: 1.0}  # weights on the local (growth) and global (deviation) features
+      nonpositive: diff_fallback         # series with values <= 0: skip (rank last) | diff_fallback
+      window: 12                         # Sakoe–Chiba band: max lead/lag in months; null = unconstrained
+      normalize: n_plus_m                # cost normalisation: n_plus_m (paper) | path_length
+      lookback_years: null               # use only the last W training years; null = whole training period
+      save_paths_top_n: 5                # warping-path plots for the n closest candidates (0 = none)
+    random_k:
+      n_draws: 20                        # number of random permutations; each draw is its own set of runs
+    correlation:
+      view: transformed                  # data view: transformed | levels | log_levels
+      absolute: true                     # rank by |rho| instead of rho
+    target_only: {}                      # no parameters
+    all: {}                              # no parameters
+    same_group: {}                       # no parameters
+  cutoff:                                # applies to ranking selectors only
+    type: top_k                          # top_k | score_threshold | module_default
+    k: [0, 5, 10, 20, 40, 80, all]       # extra series kept for top_k (sweepable); 0 = target only, all = whole ranking
+    value: null                          # threshold for score_threshold
+
+dataset:
+  role: pooled                           # pooled (extra series = extra training examples) | covariates (model inputs)
+  input_len: 12                          # months of history per input window (sweepable)
+  horizons: [1]                          # forecast horizons in months (only [1] is supported for now)
+
+model:
+  name: auto                             # basicts.models class (sweepable); auto = DLinear if pooled, TimeXer if covariates
+  params: {}                             # passed to <Model>Config (input_len, output_len, num_features are set for you)
+
+training:
+  epochs: 300                            # maximum number of epochs
+  patience: 30                           # early stopping patience on val/MAE_target (epochs)
+  batch_size: 64                         # training and validation batch size
+  lr: 0.001                              # Adam learning rate
+  weight_decay: 0.0005                   # Adam weight decay (BasicTS default)
+  loss: mae                              # pooled-role loss over all channels: mae | mse (covariates use the target-column version)
+  device: auto                           # auto (CUDA if available, else CPU) | cpu | cuda:0
+
+evaluation:
+  benchmarks: [random_walk, mean, ar]    # benchmark forecasts scored on the same test months
+  ar_order: bic                          # bic (p chosen by BIC, max 12) | an integer p
+  subperiods: nber                       # nber = also score recession and expansion months | none
+
+seeds: [0, 1, 2, 3, 4]                   # training seeds (sweepable)

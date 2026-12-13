@@ -1,0 +1,25 @@
+# run outputs (layout in docs/SPEC.md §5)
+outputs/
+
+# FRED-MD vintages are not committed; only the README in data/raw is
+data/raw/*
+!data/raw/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+
+# BasicTS default checkpoint dir (only used if ckpt_save_dir is unset)
+checkpoints/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -5,9 +5,34 @@ forecast U.S. industrial production (INDPRO) one month ahead. The experiment ask
 series that **behave like INDPRO** helps more than training with series that **behave differently
 from one another**. Both methods plug into the team's existing `fredpipe` pipeline.
 
-**Status.** The selection-only check and dry run passed. The 120-fit forecasting experiment
-is awaiting review. The map shows how series behave in the training data. Forecasting value
-will be assessed in the pilot.
+**Status.** All 120 forecasting fits completed. INDPRO-only had the lowest mean test RMSE
+among the neural configurations. Nearest slightly lowered MAE relative to INDPRO-only, while
+coverage raised both errors.
+
+## Forecast results
+
+All fits scored the same 120 months, January 2015 through December 2024, in INDPRO
+log-difference units. Lower is better. The random row averages 20 memberships, with five
+training seeds per membership.
+
+| Training data | Fits | Mean test RMSE | Mean test MAE | RMSE change vs. INDPRO-only |
+|---|---:|---:|---:|---:|
+| INDPRO only | 5 | 0.016514 | 0.007954 | — |
+| INDPRO + nearest five | 5 | 0.016779 | 0.007864 | +1.6% |
+| INDPRO + coverage five | 5 | 0.017639 | 0.008618 | +6.8% |
+| INDPRO + correlation five | 5 | 0.016770 | 0.007875 | +1.5% |
+| INDPRO + random five | 100 | 0.016963 | 0.007753 | +2.7% |
+
+Both instance-space selectors had higher RMSE than INDPRO-only in all five matched seeds.
+Nearest and correlation were close on RMSE. Nearest beat 12 of 20 seed-averaged random
+memberships, while coverage beat 1 of 20. Two random memberships beat INDPRO-only.
+The shared autoregressive (AR) benchmark scored 0.016474 RMSE and 0.007878 MAE.
+
+Nearest's MAE was 1.1% lower than INDPRO-only. RMSE gives larger misses more weight,
+and the two recession months accounted for about 60% of INDPRO-only squared error.
+That makes the metric choice consequential on this split and leaves little evidence about
+performance across recessions. The random reference band (0.016585–0.017402 RMSE)
+shows the 10th–90th percentiles across seed-averaged random memberships.
 
 ## How the method works
 
@@ -52,7 +77,7 @@ INDPRO's own history.
 For the exact estimators, see [Frozen selection recipe](#frozen-selection-recipe). For the
 selected series and verification results, see [What the preflight found](#what-the-preflight-found)
 and [Reproduce and verify](#reproduce-and-verify). Follow-up ideas are in
-[Reporting plan and open questions](#reporting-plan-and-open-questions).
+[Next steps and open questions](#next-steps-and-open-questions).
 
 ## Frozen selection recipe
 
@@ -166,46 +191,56 @@ pairwise distances, membership ranks, and six maps. Review the shared preparatio
 the final eligibility and calendar. The script requires a clean branch and a fresh output
 directory, so archive an existing preflight directory before regenerating it.
 
-## Cost and review gate
+## Execution and cost
 
-The verified plan has 5 target-only, 5 nearest, 5 coverage, 5 correlation, and 100 random-k
-fits, for 120 unique fits. Every membership uses training seeds 0–4; random selection uses
-independent draw IDs as seeds 0–19. The shared target-only control uses no selection cutoff.
+The run completed 5 target-only, 5 nearest, 5 coverage, 5 correlation, and 100 random-k
+fits, for 120 unique fits. Each membership used training seeds 0–4. Random selection
+used draw IDs as selection seeds 0–19. The shared target-only control uses no selection cutoff.
 All other fits use k=5. The inherited task is pooled DLinear with shared weights, 12 input months,
 one-month horizon, Adam (learning rate 0.001, weight decay 0.0005), batch size 64, MAE loss, and
 best target validation MAE checkpointing (300 epochs maximum, patience 30).
 The split ends in 2004-12, 2014-12, and 2024-12. The 36,000 summed fit-epoch cap includes
 30,000 random-k fit-epochs. Epochs and optimizer updates actually used will depend on each fit.
 
-On the Apple M4 MacBook Air (10 cores, 24 GB, CPU), the five three-epoch smoke fits each picked
-epoch 3. The interval between the start of epochs 2 and 3 was 0.011 s at k=0 and
-0.011–0.015 s at k=5 (median 0.012 s). A linear timing scenario applies these rates plus
-0.025 s median per-fit launcher overhead to 5 k=0 and 115 k=5 fits. It gives roughly 1 minute
-at 30 epochs per fit, 2.5 minutes at 100, and 7 minutes at 300. These are rough same-machine
-scenarios from the smoke timing. Actual convergence, checkpoint and output I/O, device, and
-process load can materially affect elapsed time. No scientific runtime or forecasting result
-was measured. Run the scientific CLI and reporter only after review and approval.
+The full run took 161.14 seconds on an Apple M4 MacBook Air (CPU, 10 cores, 24 GB RAM).
+The report took 0.81 seconds. The fits used 11,377 of the maximum 36,000 epochs. Chosen
+checkpoints ranged from epoch 19 to 166. The scientific run used the source tree published
+at `dc1864a6cee9f8400be6bfe78972e0eccb6083b0`. Its local Git revision was
+`2240d2489386bf267a2d0591ba37bb7574243e71`, which differs from the preflight revision
+only in documentation. The data checksums, package versions, and selector hashes matched
+preflight. An audit verified every frozen configuration and membership, checked that all fits
+shared the same test dates and observations, and recomputed RMSE and MAE from the forecasts.
 
-## Reporting plan and open questions
+```bash
+python scripts/run.py configs/experiments/instance_space_indpro_pilot.yaml
+python scripts/report.py instance_space_indpro_pilot
+```
 
-Report mean and seed variability of test INDPRO RMSE, then MAE, MASE, RMSE relative to AR,
-DM versus AR, and recession/expansion results with counts. Also record selected IDs, best epoch,
-runtime, and all failures. Use published raw transformed INDPRO in log-difference units for
-scoring, as in the shared pipeline. The random band is the 10th–90th percentile of the 20
-per-draw mean RMSEs across seeds. Its spread is descriptive. DM versus AR does not test whether
-either instance selector beats random. Treat null results as findings.
+Both commands exited 0. The shared report, RMSE chart, and per-seed and per-random-draw
+comparisons are in `outputs/reports/instance_space_indpro_pilot/`. Saved forecasts, metrics,
+and memberships are in `outputs/runs/instance_space_indpro_pilot/`. The execution and audit
+logs are in `outputs/verification/pilot-execution/`. The summary also records MASE, RMSE
+relative to AR, the DM comparison against AR, and recession and expansion errors.
 
-- **Projection.** The nearest-five list changes when all five standardized features are used.
-  Does a predeclared full-space comparison improve stability across splits or cutoffs?
-- **Coverage.** The farthest-first set includes visibly extreme series. Does broad geometric
-  coverage transfer useful patterns to INDPRO, or does it mostly add distant observations?
-- **Cutoff and curriculum.** Can additional data help at another k? Holding membership fixed,
-  would changing training order improve on ordinary pooled training? Curriculum is a separate
-  question and would need a team-agreed training protocol.
-- **Generalization and time.** The pilot covers one target, model, and window from a single
-  revised vintage. Prior inspection of the test split is unknown. The inherited later-availability
-  rule can change the pool in other splits. The shared recession convention gives two expected
-  test recession months here. What other splits, targets, or vintages would make the next test
-  more informative?
+## Next steps and open questions
 
-These questions are for follow-up. The verified run list contains only the declared pilot.
+1. **Check whether the result holds across time.** Predeclare additional forecast windows
+   and keep the model, one-month horizon, and k=5 fixed. Refit the feature map from the
+   training data available at each cutoff. Compare against INDPRO-only, correlation, and AR.
+   How much do the rankings and forecast errors change with the window?
+2. **Check whether the two-dimensional map matters.** Three of the five nearest series
+   were the same in the full five-feature space. On the additional windows, compare the
+   two nearest rules with the feature definitions and model fixed. Does discarding the
+   remaining feature variation change the forecast result?
+3. **Test diversity among plausible matches.** Coverage chose distant series and raised
+   both test errors here. A follow-up could first shortlist series similar to INDPRO, then
+   pick a diverse five within that shortlist. Does this give the model useful variety while
+   avoiding the most distant series?
+4. **Test training order separately.** Once a membership rule is worth carrying forward,
+   hold its selected series fixed and compare a predefined training order with ordinary
+   pooled training under the same budget. That isolates the curriculum question.
+
+This pilot uses one target, model, split, and revised FRED-MD vintage. Prior inspection of
+the test split outside the pilot is unknown. For follow-up comparisons, agree on the
+selection rule and primary metric before reviewing the new test errors. A different value
+of k or a new forecast target can be a separate test after the time-window check.

@@ -121,9 +121,10 @@ data:
   split_ratios: null                   # optional [0.7,0.15,0.15]; converted to dates and saved
 cleaning:
   outliers: iqr10                      # iqr10 | none
-  missing: ffill                       # ffill | drop_rows
+  missing: ffill                       # ffill (carry earlier values forward, across splits, never backwards) | drop_rows
   max_missing_train: 0.10              # drop series above this missing share in train
-  require_full_test: true              # drop series with any missing value in val/test after ffill
+  max_carry_months: 12                 # warn (never drop) if a value is carried forward longer than this into val/test
+  drop_if_missing_after_train: false   # opt-in old rule: drop series with val/test gaps; uses post-training information
 selection:
   selector: [dtw, random_k, correlation, same_group]   # sweepable
   params:                              # per-selector params, keyed by selector name
@@ -182,6 +183,9 @@ class Panel:
 ```
 - Log-levels rule: take the log only for series whose tcode is 4, 5 or 6 **and** whose values are all positive. Every other series keeps its raw level.
 - `target_raw` has no outlier removal and no filling. It is never given to a selector or a model; it is only the truth that forecasts are scored against (§3.7).
+- **The candidate pool is decided from training months only.** The only drop rules are the training-period ones: `max_missing_train`, and, under `missing: drop_rows`, gaps inside a series' training months. Validation and test availability never removes a series. (`drop_if_missing_after_train: true` restores the old rule as an explicit opt-in. It drops series whose val/test gaps cannot be filled within their own split, and logs a warning that it uses post-training information.)
+- **Missing values are filled from the past only.** Both views are forward-filled over all months, so a gap takes the last earlier observed value, crossing the train → val → test boundaries but never filling backwards. Gaps at the very start of training (late-starting series) take the series' training median in `transformed`. Under `drop_rows`, training is gap-free by construction, and val/test gaps are forward-filled the same way.
+- **Report instead of dropping:** `data_manifest.json` records, for each series, how many val/test months were forward-filled and its longest run of carried-forward months. A run longer than `max_carry_months` logs a warning; the series is kept.
 
 ### 3.2 Selector contract
 

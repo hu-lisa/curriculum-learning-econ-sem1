@@ -23,9 +23,10 @@ class Panel:
     """Prepared data for one target.
 
     ``levels`` holds raw (unlogged) levels; build the log-levels view with
-    :func:`fredpipe.data.transform.log_levels_view`. ``levels`` is forward-filled inside each
-    split but may keep leading gaps for late-starting series. ``transformed`` is fully cleaned
-    and has no missing values when ``cleaning.missing=ffill`` and ``require_full_test=true``.
+    :func:`fredpipe.data.transform.log_levels_view`. Both views are forward-filled from earlier
+    months only (across split boundaries, never backwards). ``levels`` may keep leading gaps for
+    late-starting series; ``transformed`` fills them with the training median, so it has no
+    missing values.
     Column 0 of both frames is the target.
 
     ``target_raw`` is the target with its tcode applied and NOTHING else (no outlier removal, no

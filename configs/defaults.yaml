@@ -21,9 +21,10 @@ data:
 
 cleaning:
   outliers: iqr10                        # iqr10 = values > 10 IQR from the train median become missing | none
-  missing: ffill                         # ffill = forward fill inside each split | drop_rows = trim leading months instead
+  missing: ffill                         # ffill = carry earlier values forward (across splits, never backwards) | drop_rows = drop series with training gaps, trim leading months
   max_missing_train: 0.10                # drop series whose share of missing training months exceeds this
-  require_full_test: true                # drop series with any missing value in val/test after filling
+  max_carry_months: 12                   # warn (never drop) if a value is carried forward longer than this into val/test
+  drop_if_missing_after_train: false     # true = old rule: drop series with val/test gaps; USES POST-TRAINING INFORMATION (warns)
 
 selection:
   selector: [dtw]                        # registered selector name(s) (sweepable)

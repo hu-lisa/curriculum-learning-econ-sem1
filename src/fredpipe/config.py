@@ -100,7 +100,8 @@ class CleaningConfig:
     outliers: str = "iqr10"
     missing: str = "ffill"
     max_missing_train: float = 0.10
-    require_full_test: bool = True
+    max_carry_months: int = 12
+    drop_if_missing_after_train: bool = False
 
 
 @dataclass(frozen=True)
@@ -258,12 +259,28 @@ def load_config(path: str | Path, defaults_path: str | Path | None = None) -> Ex
     return config_from_dict(exp, defaults)
 
 
+RENAMED_KEYS = {
+    ("cleaning", "require_full_test"): (
+        "cleaning.require_full_test was removed: it used val/test months to choose the pool. "
+        "The opt-in replacement is cleaning.drop_if_missing_after_train (default false), which "
+        "uses post-training information; by default the pool is decided from training months only"
+    ),
+}
+
+
+def _check_renamed(exp: dict[str, Any]) -> None:
+    for (section, key), msg in RENAMED_KEYS.items():
+        if isinstance(exp.get(section), dict) and key in exp[section]:
+            raise ConfigError(msg)
+
+
 def config_from_dict(
     exp: dict[str, Any], defaults: dict[str, Any] | None = None
 ) -> ExperimentConfig:
     """Merge an experiment dict over ``defaults`` (default: configs/defaults.yaml) and validate."""
     if defaults is None:
         defaults = _read_yaml(DEFAULTS_PATH)
+    _check_renamed(exp)
     _check_unknown(exp, defaults)
     merged = deep_merge(defaults, exp)
     return _build(merged)
@@ -361,7 +378,8 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         outliers=cl["outliers"],
         missing=cl["missing"],
         max_missing_train=float(cl["max_missing_train"]),
-        require_full_test=bool(cl["require_full_test"]),
+        max_carry_months=int(cl["max_carry_months"]),
+        drop_if_missing_after_train=bool(cl["drop_if_missing_after_train"]),
     )
     if cleaning.outliers not in ("iqr10", "none"):
         raise ConfigError("cleaning.outliers must be iqr10 or none")
@@ -369,6 +387,8 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         raise ConfigError("cleaning.missing must be ffill or drop_rows")
     if not 0 <= cleaning.max_missing_train < 1:
         raise ConfigError("cleaning.max_missing_train must be in [0, 1)")
+    if cleaning.max_carry_months < 0:
+        raise ConfigError("cleaning.max_carry_months must be >= 0")
 
     # ---- selection
     s = m["selection"]

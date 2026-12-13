@@ -81,20 +81,20 @@ DTCTHFNM,Total Consumer Loans and Leases Outstanding,5,Money and credit,6
 INVEST,Securities in Bank Credit at All Commercial Banks,5,Money and credit,6
 FEDFUNDS,Effective Federal Funds Rate,6,Interest and exchange rates,2
 CP3Mx,3-Month AA Financial Commercial Paper Rate,6,Interest and exchange rates,2
-TB3MS,3-Month Treasury Bill,6,Interest and exchange rates,2
-TB6MS,6-Month Treasury Bill,6,Interest and exchange rates,2
+TB3MS,3-Month Treasury Bill:,6,Interest and exchange rates,2
+TB6MS,6-Month Treasury Bill:,6,Interest and exchange rates,2
 GS1,1-Year Treasury Rate,6,Interest and exchange rates,2
 GS5,5-Year Treasury Rate,6,Interest and exchange rates,2
 GS10,10-Year Treasury Rate,6,Interest and exchange rates,2
-AAA,Moody's Seasoned Aaa Corporate Bond Yield,6,Interest and exchange rates,2
-BAA,Moody's Seasoned Baa Corporate Bond Yield,6,Interest and exchange rates,2
+AAA,Moody’s Seasoned Aaa Corporate Bond Yield,6,Interest and exchange rates,2
+BAA,Moody’s Seasoned Baa Corporate Bond Yield,6,Interest and exchange rates,2
 COMPAPFFx,3-Month Commercial Paper Minus FEDFUNDS,6,Interest and exchange rates,1
 TB3SMFFM,3-Month Treasury C Minus FEDFUNDS,6,Interest and exchange rates,1
 TB6SMFFM,6-Month Treasury C Minus FEDFUNDS,6,Interest and exchange rates,1
 T1YFFM,1-Year Treasury C Minus FEDFUNDS,6,Interest and exchange rates,1
 T5YFFM,5-Year Treasury C Minus FEDFUNDS,6,Interest and exchange rates,1
 T10YFFM,10-Year Treasury C Minus FEDFUNDS,6,Interest and exchange rates,1
-AAAFFM,Moody's Aaa Corporate Bond Minus FEDFUNDS,6,Interest and exchange rates,1
+AAAFFM,Moody’s Aaa Corporate Bond Minus FEDFUNDS,6,Interest and exchange rates,1
 BAAFFM,Moody's Baa Corporate Bond Minus FEDFUNDS,6,Interest and exchange rates,1
 TWEXAFEGSMTHx,Trade Weighted U.S. Dollar Index,6,Interest and exchange rates,5
 EXSZUSx,Switzerland / U.S. Foreign Exchange Rate,6,Interest and exchange rates,5
@@ -105,8 +105,8 @@ WPSFD49207,PPI: Finished Goods,7,Prices,6
 WPSFD49502,PPI: Finished Consumer Goods,7,Prices,6
 WPSID61,PPI: Intermediate Materials,7,Prices,6
 WPSID62,PPI: Crude Materials,7,Prices,6
-OILPRICEx,Crude Oil (spliced WTI and Cushing),7,Prices,6
-PPICMM,PPI: Metals and metal products,7,Prices,6
+OILPRICEx,"Crude Oil, spliced WTI and Cushing",7,Prices,6
+PPICMM,PPI: Metals and metal products:,7,Prices,6
 CPIAUCSL,CPI : All Items,7,Prices,6
 CPIAPPSL,CPI : Apparel,7,Prices,6
 CPITRNSL,CPI : Transportation,7,Prices,6
@@ -121,7 +121,7 @@ PCEPI,Personal Cons. Expend.: Chain Index,7,Prices,6
 DDURRG3M086SBEA,Personal Cons. Exp: Durable goods,7,Prices,6
 DNDGRG3M086SBEA,Personal Cons. Exp: Nondurable goods,7,Prices,6
 DSERRG3M086SBEA,Personal Cons. Exp: Services,7,Prices,6
-S&P 500,S&P's Common Stock Price Index: Composite,8,Stock market,5
-S&P div yield,S&P's Composite Common Stock: Dividend Yield,8,Stock market,2
-S&P PE ratio,S&P's Composite Common Stock: Price-Earnings Ratio,8,Stock market,5
+S&P 500,S&P’s Common Stock Price Index: Composite,8,Stock market,5
+S&P div yield,S&P’s Composite Common Stock: Dividend Yield,8,Stock market,2
+S&P PE ratio,S&P’s Composite Common Stock: Price-Earnings Ratio,8,Stock market,5
 VIXCLSx,VIX,8,Stock market,1

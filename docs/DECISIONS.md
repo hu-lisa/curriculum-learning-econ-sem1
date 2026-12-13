@@ -28,7 +28,7 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 ## Choices where SPEC.md was silent
 
 **Data**
-- **`data/metadata/fredmd_series.csv` was written from my knowledge of the McCracken–Ng appendix, not copied from the appendix PDF.** The download failed. All 126 mnemonics and tcodes match the 2026-11 vintage exactly. The group assignments (16/31/10/10/13/22/20/4) and descriptions need checking against the appendix before results are published.
+- **`data/metadata/fredmd_series.csv` comes from the McCracken–Ng updated appendix** (`FRED-MD_updated_appendix.csv`, March 2024, SHA-256 `2c445e89…`). Groups and tcodes were checked against it series by series: all 126 match, and the tcodes also match the 2026-11 vintage. Group sizes are 16/31/10/10/13/22/20/4. Descriptions are the appendix text verbatim (decoded from cp1252, whitespace collapsed), including its trailing colons. The appendix spells one mnemonic `IPB51222s`; the table uses the vintage's `IPB51222S`, because the loader matches vintage columns.
 - **Both YAMLs use `data/raw/fred-md-2026-11.csv`** (the vintage you supplied, moved from the repo root and renamed to the naming rule). SPEC's example names 2025-11.
 - **`Panel.levels` holds raw levels. The log-levels view is built on demand** (`get_view(..., "log_levels")`), and positivity is judged on the frame passed in, i.e. the training months. This way one panel serves every view, and positivity in test months cannot decide a training transform.
 - **Levels are not outlier-cleaned.** They are only forward-filled within each split, because the IQR rule is defined on stationary data.
@@ -95,4 +95,3 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 - **`+inf` for skipped DTW candidates conflicts with "scores are finite".** Proposal: say skipped candidates are left out of `scores` and ranked last (what is built).
 - **`require_full_test` judges availability in validation and test months.** That is information from after `train_end` used to choose the pool. The effect is mild, but it is outside "cleaning statistics are fitted on training months". Proposal: decide the pool on training months, and fill or forecast through later gaps.
 - **Selection cache key and code changes.** The key has no selector-code version, so an edited selector silently reuses stale cached results (only `--force` avoids this today). Proposal: add a hash of the selector's source file(s) to the key.
-- **The metadata table needs a human check** against the McCracken–Ng appendix (see the first data entry above).

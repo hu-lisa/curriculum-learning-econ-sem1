@@ -1,0 +1,162 @@
+# INDPRO instance-space pilot
+
+Selection-only preflight and the shared dry run passed. The scientific sweep is pending review.
+The pilot asks whether auxiliary series chosen for similarity to INDPRO or for coverage of different
+statistical patterns improve one-month-ahead INDPRO forecasts. The controls are target-only,
+absolute correlation, and 20 random sets, with the same five training seeds per membership.
+
+## Frozen selection recipe
+
+Use the team's cleaned transformed training view, with INDPRO and all eligible candidates.
+Find the longest consecutive monthly block finite across those series, breaking ties in favor of
+the earliest start and requiring at least 120 months. Standardize each series using its block mean
+and population standard deviation. The feature table has one row per series.
+
+| Feature | Estimator | Observed minimum–maximum |
+|---|---|---:|
+| Spectral entropy | Welch spectrum with Hann window, monthly sampling, segment length min(128, N), half overlap, FFT 256, constant detrending, one-sided mean density. Drop DC, normalize powers, then compute entropy divided by log(number of retained bins). | 0.494–0.987 |
+| Trend strength | Clip 1 − var(remainder) / var(signal − seasonal) to [0, 1]. | 0.000–0.961 |
+| Seasonal strength | Clip 1 − var(remainder) / var(signal − trend) to [0, 1]. | 0.040–0.762 |
+| ACF1 | Signed centered autocovariance numerator at lag 1 divided by the total centered sum of squares, before STL. | −0.646–0.972 |
+| ACF12 | Same estimator at lag 12. | −0.216–0.731 |
+
+STL uses period 12, seasonal 13, trend 25, low-pass 13, all degrees and jumps 1,
+robust=False, and 5 inner and 0 outer iterations. Both strengths use population variances and
+flag a denominator at most 1e−12 as zero strength. Constant series and invalid geometry raise an
+error. Across series, population-standardize each feature and report columns whose standard
+deviation is at most 1e−12. Require two independent dimensions. Fit one unwhitened two-component PCA
+using full SVD. The map includes INDPRO. The two rankings share this map and break exact distance
+ties by mnemonic. The nearest rule sorts by distance to INDPRO. Coverage repeatedly picks the
+candidate farthest from its closest member of the set anchored at INDPRO. The shared runner
+takes the top five. Full standardized-feature distances are an audit only.
+
+The method adapts the feature-space idea from Kang, Hyndman and Smith-Miles (2017).
+Monthly periodicity is fixed, the cleaned transformed inputs can be nonpositive, and this
+pilot uses annual-lag ACF in addition to lag-one ACF. [Paper](https://robjhyndman.com/publications/ts-feature-space/)
+
+## What the preflight found
+
+The common block covers 1960-01 through 2004-12 (540 months); it contains INDPRO and 121
+eligible candidates. Four candidates exceeded the training missingness threshold.
+The audit reran shared panel construction with later availability filtering disabled and found
+identical ordered candidates and training values. The configured pilot retains the shared filter.
+All five feature columns were retained, and no small-denominator flags were recorded.
+The two selectors' feature and coordinate tables matched byte for byte across independent preflight
+processes. Shared contract tests scrambled later rows and verified identical ranking outputs.
+
+| Approach | Ordered top five | Official FRED-MD groups |
+|---|---|---|
+| Nearest | IPMAT, HWIURATIO, IPBUSEQ, IPMANSICS, IPDMAT | 4 Output and income, 1 Labor market |
+| Coverage | BOGMBASE, PERMITS, INVEST, COMPAPFFx, TOTRESNS | 3 Money and credit, 1 Housing, 1 Interest and exchange rates |
+| Correlation | IPMANSICS, CUMFNS, IPFPNSS, IPMAT, IPFINAL | 5 Output and income |
+
+PC1 and PC2 retain 68.11% and 23.88% of feature variance (91.99% total), with eigenvalues
+3.4336 and 1.2038. PC1 loads positively on trend and both ACFs and negatively on entropy.
+PC2 loads most strongly on seasonal strength. Three 2D neighbors also appear in the five
+nearest in full feature space (IPBUSEQ, IPMANSICS, IPMAT). The two instance-space sets
+share zero members. Correlation shares IPMAT and IPMANSICS with nearest and zero with coverage.
+The coverage radius in the PCA map is 1.817 versus 8.137 for nearest, including the target in
+both sets. The 20 random top-five memberships are distinct, each overlaps either instance set
+in at most one series, and the complete overlaps and group counts are saved.
+
+## Reproduce and verify
+
+Upstream base `742679c4f8fcb0e31ac52c32abafb00a134f7ce7`.
+Executed code revision `76d490413ce4a19e108da4acb545de5683583211`. The commit records the
+exact source used for preflight, smoke, and dry run. The working copy was reconstructed as a
+shallow checkout after verifying the upstream ZIP tree and signed commit object against GitHub.
+The handoff patch was checked before application and all work was restricted to additive pilot
+files. The preflight now uses the shared planner's run specs, selection and dataset cutoff
+functions to save the actual seed, kind, and membership for every draw. Integration tests
+exercise cache restore, artifacts, and the shared train-array builder. The maps include a zoom
+around INDPRO. The statistical estimators, PCA geometry, and comparison design follow the handoff.
+
+Use the repository's editable install with BasicTS 1.1.0 and install
+`configs/experiments/instance_space_requirements.txt` alongside it. In this environment, Git and
+pip could not resolve external hosts from the terminal. Verification used a private copy of the
+existing Python 3.11.7 environment, official PyPI wheels and cached wheels, followed by
+`pip install --no-index --no-build-isolation --no-deps -e .`. Setuptools 82.0.1 built the editable
+package, then BasicTS's runtime pin 59.5.0 was restored, resolving the reported dependency
+conflict. BasicTS, Torch and the shared numerical dependencies kept their installed versions.
+The private copy used scikit-learn 1.8.0 (the draft's tested version), statsmodels 0.14.6,
+PyArrow 25.0.1, Torch 2.5.1, NumPy 1.26.4, pandas 2.2.3, SciPy 1.17.1 and matplotlib 3.9.4.
+The complete package freeze is in `outputs/verification/environment-freeze.txt`.
+
+| Command in the verified environment | Observed result |
+|---|---|
+| `python -m pip check` | Exit 0, no broken requirements after restoring the runtime pin |
+| `python scripts/prepare_instance_space.py` | Exit 0, 4.75 s wall time on the final code |
+| `python -m pytest` | Exit 1, 184 passed, 1 failed, 1 skipped. Shared optional numba test skipped because numba is absent. |
+| `python -m pytest -q tests/test_instance_space_features_geometry.py tests/test_instance_space_selectors.py tests/test_selector_contract.py -k instance` | Exit 0, 13 passed |
+| `python scripts/run.py configs/experiments/smoke_test.yaml` | Exit 0, 5 shared fits completed, 5.43 s wall time |
+| `python scripts/run.py configs/experiments/instance_space_indpro_pilot.yaml --dry-run` | Exit 0, 120 run IDs matched the preflight list in order, 1.67 s wall time |
+
+The shared DTW log-capture test failed because the warning goes to stderr while the shared
+logger has propagation disabled, so `caplog.text` is empty. The same failure reproduced on an
+untouched archive of the upstream base using
+`python -m pytest -q tests/test_basicts_contract.py tests/test_dtw.py`
+(62 passed, 1 failed, 1 skipped). The shared synthetic smoke tests passed in the full suite.
+Both the pytest output and the real-vintage smoke output are retained under `outputs/verification/`.
+Smoke training was used for functionality and timing; its forecast errors did not inform the
+experiment design.
+
+The two input SHA-256 checksums are:
+
+| File | SHA-256 |
+|---|---|
+| `data/raw/fred-md-2026-11.csv` | `78456359a2be3cf62ccfeb3a9283063fd0865c415a4d8f1b71ab7d70d617f947` |
+| `data/metadata/fredmd_series.csv` | `3c5db7ca8edd19a8e70081cbc5ffe41864a99c39d334befaf5f252f9562c3e09` |
+
+Artifacts are under `outputs/preflight/instance_space_indpro_pilot/`. The preflight directory
+contains `run_list.csv`, `resolved_runs.json` keyed by run ID, `memberships.json`,
+`selected_overlaps.json`, `group_composition.json`, `provenance.json`, and
+`prepared/INDPRO/` (manifest, panels, and dropped-series report). Each selection folder
+contains its complete ranking or the empty control in `result.json`. Each instance selector's
+`artifacts/` contains feature values, scaling, PCA loadings and variance, coordinates,
+pairwise distances, membership ranks, and six maps. Review the shared preparation manifest for
+the final eligibility and calendar. The script requires a clean branch and a fresh output
+directory, so archive an existing preflight directory before regenerating it.
+
+## Cost and review gate
+
+The verified plan has 5 target-only, 5 nearest, 5 coverage, 5 correlation, and 100 random-k
+fits, for 120 unique fits. Every membership uses training seeds 0–4; random selection uses
+independent draw IDs as seeds 0–19. The shared target-only control uses no selection cutoff.
+All other fits use k=5. The inherited task is pooled DLinear with shared weights, 12 input months,
+one-month horizon, Adam (learning rate 0.001, weight decay 0.0005), batch size 64, MAE loss, and
+best target validation MAE checkpointing (300 epochs maximum, patience 30).
+The split ends in 2004-12, 2014-12, and 2024-12. The 36,000 summed fit-epoch cap includes
+30,000 random-k fit-epochs. Epochs and optimizer updates actually used will depend on each fit.
+
+On the Apple M4 MacBook Air (10 cores, 24 GB, CPU), the five three-epoch smoke fits each picked
+epoch 3. The interval between the start of epochs 2 and 3 was 0.011 s at k=0 and
+0.011–0.015 s at k=5 (median 0.012 s). A linear timing scenario applies these rates plus
+0.025 s median per-fit launcher overhead to 5 k=0 and 115 k=5 fits. It gives roughly 1 minute
+at 30 epochs per fit, 2.5 minutes at 100, and 7 minutes at 300. These are rough same-machine
+scenarios from the smoke timing. Actual convergence, checkpoint and output I/O, device, and
+process load can materially affect elapsed time. No scientific runtime or forecasting result
+was measured. Run the scientific CLI and reporter only after review and approval.
+
+## Reporting plan and open questions
+
+Report mean and seed variability of test INDPRO RMSE, then MAE, MASE, RMSE relative to AR,
+DM versus AR, and recession/expansion results with counts. Also record selected IDs, best epoch,
+runtime, and all failures. Use published raw transformed INDPRO in log-difference units for
+scoring, as in the shared pipeline. The random band is the 10th–90th percentile of the 20
+per-draw mean RMSEs across seeds. Its spread is descriptive. DM versus AR does not test whether
+either instance selector beats random. Treat null results as findings.
+
+- **Projection.** The nearest-five list changes when all five standardized features are used.
+  Does a predeclared full-space comparison improve stability across splits or cutoffs?
+- **Coverage.** The farthest-first set includes visibly extreme series. Does broad geometric
+  coverage transfer useful patterns to INDPRO, or does it mostly add distant observations?
+- **Cutoff and curriculum.** Can additional data help at another k? Holding membership fixed,
+  would changing training order improve on ordinary pooled training? Curriculum is a separate
+  question and would need a team-agreed training protocol.
+- **Generalization and time.** The pilot covers one target, model, and window from a single
+  revised vintage. Prior inspection of the test split is unknown. The inherited later-availability
+  rule can change the pool in other splits. The shared recession convention gives two expected
+  test recession months here. What other splits, targets, or vintages would make the next test
+  more informative?
+
+These questions are for follow-up. The verified run list contains only the declared pilot.

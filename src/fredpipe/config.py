@@ -622,35 +622,76 @@ def resolved_run_config(
     }
 
 
-def expand_runs(cfg: ExperimentConfig, vintage_sha: str, metadata_sha: str) -> list[RunSpec]:
+SHARED_K0_SELECTOR = "target_only"  # runs k=0 once per target for every ranking selector
+RANDOM_K_SELECTOR = "random_k"  # also runs at each subset's size (equal-size comparison)
+
+
+def needs_subset_sizes(cfg: ExperimentConfig) -> bool:
+    """True when the run list depends on subset sizes: random_k is swept with top_k and at least
+    one subset selector is in the experiment."""
+    from fredpipe.selection.registry import get_selector
+
+    sels = cfg.selection.selector
+    return (
+        cfg.selection.cutoff.type == "top_k"
+        and RANDOM_K_SELECTOR in sels
+        and any(get_selector(s).output_kind == "subset" for s in sels if s != SHARED_K0_SELECTOR)
+    )
+
+
+def expand_runs(
+    cfg: ExperimentConfig,
+    vintage_sha: str,
+    metadata_sha: str,
+    subset_sizes: dict[str, list[int]] | None = None,
+) -> list[RunSpec]:
     """Expand the sweep into one :class:`RunSpec` per run (SPEC.md §4).
 
     Order: target → selector → draw → k → model → input_len → seed.
     Ranking selectors get one run per k (top_k); subset/derived selectors get one run per
     seed and ignore the cutoff (the run's ``note`` says so).
+
+    Two sharing rules (docs/DECISIONS.md):
+
+    - k=0 (the target alone) is the same for every ranking selector, so it runs ONCE per target
+      as the ``target_only`` baseline, which the report reuses as every ranking's k=0 point.
+    - ``random_k`` also runs at each size in ``subset_sizes[target]`` (sizes of the subset
+      selections, from :func:`fredpipe.stages.subset_sizes`), so every subset sits next to a
+      random-k band of the same size.
     """
     from fredpipe.selection.registry import get_selector
 
     runs: list[RunSpec] = []
+    top_k = cfg.selection.cutoff.type == "top_k"
+    has_ranking = any(get_selector(s).output_kind == "ranking" for s in cfg.selection.selector)
+    share_k0 = top_k and has_ranking and 0 in cfg.selection.cutoff.k
     for target in cfg.data.targets:
-        for sel in cfg.selection.selector:
+        selectors = list(cfg.selection.selector)
+        if share_k0 and SHARED_K0_SELECTOR not in selectors:
+            selectors = [SHARED_K0_SELECTOR, *selectors]
+        for sel in selectors:
             cls = get_selector(sel)
             kind = cls.output_kind
             sparams = cfg.selection.params_for(sel)
             n_draws = sparams.get("n_draws")
             draws: list[int | None] = list(range(int(n_draws))) if n_draws else [None]
-            if kind == "ranking":
-                ks: list[int | str | None] = (
-                    list(cfg.selection.cutoff.k) if cfg.selection.cutoff.type == "top_k" else [None]
-                )
-                note = (
-                    ""
-                    if cfg.selection.cutoff.type == "top_k"
-                    else f"cutoff={cfg.selection.cutoff.type}"
-                )
+            extra_ks: set[int] = set()
+            if kind == "ranking" and top_k:
+                swept = [k for k in cfg.selection.cutoff.k if not (share_k0 and k == 0)]
+                if sel == RANDOM_K_SELECTOR:
+                    have = {k for k in swept if isinstance(k, int)}
+                    extra_ks = {n for n in (subset_sizes or {}).get(target, []) if n > 0} - have
+                ints = sorted({k for k in swept if isinstance(k, int)} | extra_ks)
+                ks: list[int | str | None] = ints + (["all"] if "all" in swept else [])
+                note = "k=0 shared: see target_only" if share_k0 else ""
+            elif kind == "ranking":
+                ks = [None]
+                note = f"cutoff={cfg.selection.cutoff.type}"
             else:
                 ks = [None]
                 note = f"cutoff ignored ({kind})"
+                if sel == SHARED_K0_SELECTOR and share_k0:
+                    note = "k=0 for every ranking selector (run once, shared)"
             for draw in draws:
                 sel_seed = 0 if draw is None else int(draw)
                 for k in ks:
@@ -693,7 +734,9 @@ def expand_runs(cfg: ExperimentConfig, vintage_sha: str, metadata_sha: str) -> l
                                         model=model,
                                         input_len=L,
                                         seed=seed,
-                                        note=note,
+                                        note=(
+                                            "random-k at a subset's size" if k in extra_ks else note
+                                        ),
                                         resolved=resolved,
                                     )
                                 )

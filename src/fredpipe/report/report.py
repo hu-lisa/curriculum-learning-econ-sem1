@@ -16,13 +16,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from fredpipe.config import RANDOM_K_SELECTOR, SHARED_K0_SELECTOR
 from fredpipe.evaluate.results_table import read_results
 from fredpipe.report.plots import plot_error_vs_k, plot_group_mix
 from fredpipe.utils.misc import get_logger
 
 log = get_logger("report")
 METRICS = ["rmse", "mae", "mase", "rel_rmse_ar", "rmse_recession", "rmse_expansion", "dm_pvalue"]
-RANDOM = "random_k"
+COUNTS = ["n_recession", "n_expansion"]
+RANDOM = RANDOM_K_SELECTOR
+SHARED_K0 = SHARED_K0_SELECTOR
 
 
 def summary_table(df: pd.DataFrame) -> pd.DataFrame:
@@ -32,6 +35,9 @@ def summary_table(df: pd.DataFrame) -> pd.DataFrame:
     out = g.size().rename("n_runs").to_frame()
     out["n_seeds"] = g["seed"].nunique()
     out["n_draws"] = g["draw"].nunique()
+    for c in COUNTS:
+        if c in df.columns:
+            out[f"{c}_test_months"] = g[c].max()
     for m in METRICS:
         out[f"{m}_mean"] = g[m].mean()
         out[f"{m}_sd"] = g[m].std(ddof=1)
@@ -52,6 +58,48 @@ def random_band(df: pd.DataFrame) -> pd.DataFrame | None:
         mean="mean", q10=lambda s: s.quantile(0.10), q90=lambda s: s.quantile(0.90)
     )
     return b.reset_index().sort_values("k")
+
+
+def error_vs_k_series(
+    dt: pd.DataFrame,
+) -> tuple[dict[str, pd.DataFrame], dict[str, tuple[float, float, float]], pd.DataFrame | None]:
+    """Plot data for one target: ranking lines (k, mean, sd), subset/derived points
+    ``(k, mean, sd)`` and the random-k band.
+
+    k=0 (the target alone) runs once as ``target_only``; when rankings are present it becomes
+    the k=0 point of every ranking line and of the random-k band, instead of its own point.
+    """
+    lines: dict[str, pd.DataFrame] = {}
+    points: dict[str, tuple[float, float, float]] = {}
+    has_ranking = (dt["selection_kind"] == "ranking").any()
+    k0 = dt[(dt["selector"] == SHARED_K0) & (dt["k"] == 0)]["rmse"]
+    k0_row = (
+        pd.DataFrame({"k": [0], "mean": [k0.mean()], "sd": [k0.std(ddof=1)]})
+        if has_ranking and len(k0)
+        else None
+    )
+    for sel, ds in dt.groupby("selector", sort=False):
+        if sel == RANDOM or (sel == SHARED_K0 and k0_row is not None):
+            continue
+        agg = ds.groupby("k")["rmse"].agg(mean="mean", sd="std").reset_index()
+        if ds["selection_kind"].iloc[0] == "ranking":
+            if k0_row is not None and not (agg["k"] == 0).any():
+                agg = pd.concat([k0_row, agg], ignore_index=True)
+            lines[sel] = agg.sort_values("k").reset_index(drop=True)
+        else:
+            points[f"{sel} ({ds['selection_kind'].iloc[0]})"] = (
+                float(agg["k"].iloc[0]),
+                float(agg["mean"].iloc[0]),
+                float(agg["sd"].iloc[0]) if len(ds) > 1 else np.nan,
+            )
+    band = random_band(dt)
+    if band is not None and k0_row is not None and not (band["k"] == 0).any():
+        m = float(k0_row["mean"].iloc[0])
+        band = pd.concat(
+            [pd.DataFrame({"k": [0], "mean": [m], "q10": [m], "q90": [m]}), band],
+            ignore_index=True,
+        )
+    return lines, points, band
 
 
 def _ar_rmse(exp_dir: Path, target: str) -> float | None:
@@ -111,24 +159,11 @@ def build_report(experiment: str, outputs_root: str | Path = "outputs") -> Path:
     summary_table(df).to_csv(out / "summary_by_selector_k.csv", index=False)
 
     for target, dt in df.groupby("target"):
-        lines: dict[str, pd.DataFrame] = {}
-        points: dict[str, tuple[float, float, float]] = {}
-        for sel, ds in dt.groupby("selector", sort=False):
-            if sel == RANDOM:
-                continue
-            agg = ds.groupby("k")["rmse"].agg(mean="mean", sd="std").reset_index().sort_values("k")
-            if ds["selection_kind"].iloc[0] == "ranking":
-                lines[sel] = agg
-            else:
-                points[f"{sel} ({ds['selection_kind'].iloc[0]})"] = (
-                    float(agg["k"].iloc[0]),
-                    float(agg["mean"].iloc[0]),
-                    float(agg["sd"].iloc[0]) if len(ds) > 1 else np.nan,
-                )
+        lines, points, band = error_vs_k_series(dt)
         plot_error_vs_k(
             lines,
             points,
-            random_band(dt),
+            band,
             _ar_rmse(exp_dir, target),
             target=target,
             path_out=out / f"error_vs_k_{target}.png",

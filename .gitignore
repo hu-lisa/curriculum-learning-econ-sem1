@@ -1,9 +1,11 @@
 # run outputs (layout in docs/SPEC.md §5)
 outputs/
 
-# FRED-MD vintages are not committed; only the README in data/raw is
-data/raw/*
-!data/raw/README.md
+# FRED-MD vintages (data/raw/README.md): every vintage used by a committed experiment YAML (or
+# configs/defaults.yaml) is committed and un-ignored here; any other vintage is optional and stays
+# local. tests/test_data_files.py fails if a config points at a vintage that is missing or ignored.
+data/raw/*.csv
+!data/raw/fred-md-2026-11.csv
 
 # Python
 __pycache__/

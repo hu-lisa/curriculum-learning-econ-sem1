@@ -11,7 +11,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from fredpipe.config import ExperimentConfig, RunSpec, expand_runs, load_config, run_table
+from fredpipe.config import (
+    ExperimentConfig,
+    RunSpec,
+    expand_runs,
+    load_config,
+    needs_subset_sizes,
+    run_table,
+)
 from fredpipe.utils.hashing import sha256_file
 from fredpipe.utils.misc import get_logger
 
@@ -45,9 +52,16 @@ class ExperimentSummary:
     skipped_invalid: list[str] = field(default_factory=list)
 
 
-def plan_experiment(cfg: ExperimentConfig, require_data: bool = True) -> Plan:
+def plan_experiment(
+    cfg: ExperimentConfig, require_data: bool = True, outputs_root: str | Path = "outputs"
+) -> Plan:
     """Checksum the inputs and expand the sweep. With ``require_data=False`` a missing vintage is
-    allowed (dry run): run ids then carry the provisional checksum ``"missing"``."""
+    allowed (dry run): run ids then carry the provisional checksum ``"missing"``.
+
+    When random_k is swept next to subset selectors, the subset selections are computed (or
+    read from the selection cache under ``outputs_root``) to learn their sizes, because the
+    planner adds random-k runs at each subset's size.
+    """
     vpath, mpath = cfg.data.vintage_path, cfg.data.metadata_path
     if vpath.exists():
         vsha = sha256_file(vpath)
@@ -57,7 +71,23 @@ def plan_experiment(cfg: ExperimentConfig, require_data: bool = True) -> Plan:
         log.warning("vintage %s not found: run ids below are provisional", vpath)
         vsha = MISSING_SHA
     msha = sha256_file(mpath) if mpath.exists() else MISSING_SHA
-    return Plan(cfg=cfg, runs=expand_runs(cfg, vsha, msha), vintage_sha=vsha, metadata_sha=msha)
+    sizes = None
+    if needs_subset_sizes(cfg):
+        if vsha == MISSING_SHA:
+            log.warning("vintage missing: random-k runs at subset sizes are not listed")
+        else:
+            from fredpipe import stages
+            from fredpipe.data.load import load_metadata, load_vintage
+            from fredpipe.selection.cache import SelectionCache
+
+            sizes = stages.subset_sizes(
+                cfg,
+                load_vintage(vpath),
+                load_metadata(mpath),
+                SelectionCache(Path(outputs_root) / "cache" / "selection"),
+            )
+    runs = expand_runs(cfg, vsha, msha, subset_sizes=sizes)
+    return Plan(cfg=cfg, runs=runs, vintage_sha=vsha, metadata_sha=msha)
 
 
 def format_run_table(plan: Plan) -> str:
@@ -95,7 +125,7 @@ def run_experiment(
         config_overrides: an already-loaded config to use instead of reading ``config_path``.
     """
     cfg = config_overrides or load_config(config_path)
-    plan = plan_experiment(cfg, require_data=not dry_run)
+    plan = plan_experiment(cfg, require_data=not dry_run, outputs_root=outputs_root)
     print(format_run_table(plan))
     exp_dir = Path(outputs_root) / "runs" / cfg.name
     summary = ExperimentSummary(plan=plan, exp_dir=exp_dir)

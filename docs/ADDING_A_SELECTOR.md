@@ -34,7 +34,7 @@ the output kind that fits your method:
 
 | kind | you return | the pipeline then | typical methods |
 |---|---|---|---|
-| `ranking` | existing series in order, best first | sweeps k: one run each for the top 0, 5, 10, … | DTW distance, correlation, forward-selection order |
+| `ranking` | existing series in order, best first | sweeps k: one run each for the top 5, 10, …; k=0 (the target alone) runs once per target as `target_only` and is shared by every ranking | DTW distance, correlation, forward-selection order |
 | `subset` | a set of existing series (order means nothing) | uses the set as it is; one run per seed, no k sweep | LASSO non-zeros, OCMT, a hand-picked list |
 | `derived` | **new** series you build (e.g. factors) | calls your `transform()` on all months and trains with the new columns | PCA factors, targeted factors, group averages |
 
@@ -219,9 +219,10 @@ class HandPickedSelector(BaseSelector):
 What to notice:
 - Filtering against `inp.candidates` matters. The target must never be in `selected`, and a
   series that cleaning dropped (too many missing months) is not available.
-- A subset run records `k` as the size of the set. The report draws it as a point next to the
-  random-k band at the same size, so you can see whether your set beats a random set of equal
-  size.
+- A subset run records `k` as the size of the set. When `random_k` is in the experiment, the
+  planner also runs it at your set's size, and the report draws your set as a point on the
+  random-k band at that size. This shows whether your set beats a random set of equal size.
+  (To learn the size, `--dry-run` runs your subset selector once, and caches the result.)
 
 ## 8. Example 3: derived (`group_means`)
 
@@ -348,10 +349,11 @@ Where things go:
 - `outputs/reports/<experiment>/` holds `summary_by_selector_k.csv`, `error_vs_k_<target>.png`
   and `group_mix_<target>.png`.
 
-**Changed your selector's code? Rerun with `--force`.** Selections are cached under
-`outputs/cache/selection/`. The cache key includes your parameters and the data, but not your
-code. A normal rerun reuses the old selection and skips finished runs. `--force` recomputes
-the selection and retrains.
+**Changed your selector's code?** Selections are cached under `outputs/cache/selection/`. The
+cache key includes your parameters, the data and a hash of your selector's source: your one file,
+or every `.py` file in your selector's folder. Editing your selector therefore recomputes its
+selection on the next run. Runs that already finished are still skipped, so add `--force` to
+retrain them, or to recompute after editing code outside your selector's files.
 
 ## 11. Tests, and what to do when one fails
 

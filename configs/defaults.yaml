@@ -29,11 +29,12 @@ selection:
   selector: [dtw]                        # registered selector name(s) (sweepable)
   params:                                # per-selector parameters, keyed by selector name
     dtw:
-      view: log_levels                   # data view: levels | log_levels | transformed
+      view: levels                       # data view: levels | log_levels | transformed (log_levels + growth = growth of logs: warns)
       scaling: znorm                     # znorm (own training mean/sd) | none
       distance: franses_wiemann          # point distance: abs | squared | franses_wiemann
       fw_weights: {local: 1.0, global: 1.0}  # weights on the local (growth) and global (deviation) features
-      nonpositive: diff_fallback         # series with values <= 0: skip (rank last) | diff_fallback
+      fw_mode: growth                    # FW features for EVERY pair: growth (paper: growth rates, unscaled) | diff (differences, z-normalised)
+      nonpositive: skip                  # fw_mode=growth: candidates with values <= 0 are ranked last (target <= 0 is an error)
       window: 12                         # Sakoe–Chiba band: max lead/lag in months; null = unconstrained
       normalize: n_plus_m                # cost normalisation: n_plus_m (paper) | path_length
       lookback_years: null               # use only the last W training years; null = whole training period

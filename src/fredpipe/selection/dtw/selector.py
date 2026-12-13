@@ -10,11 +10,16 @@ Per pair (target, candidate):
    common span, so the band ``|i − j| ≤ window`` is a lead/lag in months).
 3. Scale (``znorm`` with each series' own training mean/sd, or ``none``).
 4. Point cost: ``abs`` / ``squared`` on the scaled values, or the Franses–Wiemann 4-feature
-   distance. The FW growth features are scale-free and use the **unscaled** view (a warning
-   is logged when ``scaling: znorm`` is combined with them).
-5. Non-positive guard for FW: if either series has a value ≤ 0, ``skip`` ranks the candidate
-   last (reason in diagnostics), ``diff_fallback`` uses difference/deviation features on
-   z-normalised values for **both** series of the pair.
+   distance. ``fw_mode`` picks ONE feature type for every pair of a ranking, so all distances
+   are on the same scale:
+
+   - ``growth`` (the paper): growth rates and relative deviations, on the **unscaled** view
+     (they are scale-free; a warning is logged when ``scaling: znorm`` is set). A candidate
+     with a value ≤ 0 follows ``nonpositive: skip`` (ranked last, reason in diagnostics); a
+     target with a value ≤ 0 is an error that points to ``fw_mode: diff``. On the log-levels
+     view these are growth rates of logs, not the paper's method: a warning is logged.
+   - ``diff``: differences and plain deviations on z-normalised values, for every pair.
+5. Record which feature mode each pair used (``feature_mode_counts`` in diagnostics).
 6. DP with Sakoe–Chiba band and normalisation; record the distance and the average signed lag
    along the optimal path (positive = candidate leads).
 """
@@ -23,6 +28,7 @@ from __future__ import annotations
 
 import logging
 import math
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +56,7 @@ log = logging.getLogger("fredpipe.dtw")
 
 VIEWS = ("levels", "log_levels", "transformed")
 DISTANCES = ("abs", "squared", "franses_wiemann")
+FW_MODES = ("growth", "diff")
 
 
 @register_selector("dtw")
@@ -59,11 +66,12 @@ class DTWSelector(BaseSelector):
     output_kind = "ranking"
     views = ("levels", "transformed")
     default_params: dict[str, Any] = {
-        "view": "log_levels",
+        "view": "levels",
         "scaling": "znorm",
         "distance": "franses_wiemann",
         "fw_weights": {"local": 1.0, "global": 1.0},
-        "nonpositive": "diff_fallback",
+        "fw_mode": "growth",
+        "nonpositive": "skip",
         "window": 12,
         "normalize": "n_plus_m",
         "lookback_years": None,
@@ -79,8 +87,16 @@ class DTWSelector(BaseSelector):
             raise ValueError("dtw.scaling must be znorm or none")
         if p["distance"] not in DISTANCES:
             raise ValueError(f"dtw.distance must be one of {DISTANCES}")
-        if p["nonpositive"] not in ("skip", "diff_fallback"):
-            raise ValueError("dtw.nonpositive must be skip or diff_fallback")
+        if p["fw_mode"] not in FW_MODES:
+            raise ValueError(f"dtw.fw_mode must be one of {FW_MODES}")
+        if p["nonpositive"] == "diff_fallback":
+            raise ValueError(
+                "dtw.nonpositive: diff_fallback was removed because it mixed growth and difference "
+                "features (different scales) in one ranking. Use fw_mode: diff to compare every "
+                "pair on difference features, or nonpositive: skip with fw_mode: growth."
+            )
+        if p["nonpositive"] != "skip":
+            raise ValueError("dtw.nonpositive must be skip (used with fw_mode: growth)")
         if p["window"] is not None and (not isinstance(p["window"], int) or p["window"] < 0):
             raise ValueError("dtw.window must be an integer >= 0 or null")
         if p["normalize"] not in ("n_plus_m", "path_length"):
@@ -118,13 +134,14 @@ class DTWSelector(BaseSelector):
     def compare(self, df: pd.DataFrame, target: str, cand: str) -> dict[str, Any]:
         """Compare one candidate with the target on view ``df`` (training months only).
 
-        Returns a dict with ``distance`` (``inf`` if skipped), ``flags``, ``avg_lag``,
-        ``n_points``, the ``path`` and the two plotted series.
+        Returns a dict with ``distance`` (``inf`` if skipped), ``feature_mode`` (``None`` if
+        skipped), ``flags``, ``avg_lag``, ``n_points``, the ``path`` and the two plotted series.
         """
         p = self.params
         flags: list[str] = []
         out: dict[str, Any] = {
             "distance": math.inf,
+            "feature_mode": None,
             "avg_lag": None,
             "n_points": 0,
             "flags": flags,
@@ -149,19 +166,20 @@ class DTWSelector(BaseSelector):
         if p["distance"] in ("abs", "squared"):
             cost = pointwise_cost(ys, cs, p["distance"])
             plot_y, plot_c = ys, cs
+            mode = "pointwise"
         else:
             w = {"local": 1.0, "global": 1.0, **(p["fw_weights"] or {})}
-            if has_nonpositive(y) or has_nonpositive(c):
-                if p["nonpositive"] == "skip":
-                    flags.append("nonpositive_skipped")
-                    return out
-                flags.append("diff_fallback")
+            mode = p["fw_mode"]
+            if mode == "diff":
                 try:
                     fy, fc = fw_features(znorm(y), "diff"), fw_features(znorm(c), "diff")
                 except ValueError:
                     flags.append("constant")
                     return out
             else:
+                if has_nonpositive(y) or has_nonpositive(c):
+                    flags.append("nonpositive_skipped")  # nonpositive: skip
+                    return out
                 fy, fc = fw_features(y, "growth"), fw_features(c, "growth")
             cost = fw_cost_matrix(fy, fc, float(w["local"]), float(w["global"]))
             plot_y, plot_c = ys[1:-1], cs[1:-1]  # endpoints have no complete features
@@ -172,6 +190,7 @@ class DTWSelector(BaseSelector):
         res = dtw_from_cost(cost, window=window, normalize=p["normalize"], return_path=True)
         out.update(
             distance=res.distance,
+            feature_mode=mode,
             avg_lag=average_signed_lag(res.path),
             path=res.path,
             plot_target=plot_y,
@@ -185,19 +204,28 @@ class DTWSelector(BaseSelector):
         p = self.params
         df = self._view(inp)
         warnings_: list[str] = []
-        if p["distance"] == "franses_wiemann" and p["scaling"] == "znorm":
+        growth = p["distance"] == "franses_wiemann" and p["fw_mode"] == "growth"
+        if growth and p["scaling"] == "znorm":
             msg = (
-                "scaling=znorm with distance=franses_wiemann: growth features use the unscaled view "
-                "(they are already scale-free); znorm applies only to diff_fallback pairs and plots"
+                "scaling=znorm with fw_mode=growth: growth features use the unscaled view "
+                "(they are already scale-free); znorm applies only to the warping-path plots"
             )
             log.warning(msg)
             warnings_.append(msg)
-        if p["distance"] == "franses_wiemann" and p["nonpositive"] == "skip":
-            if has_nonpositive(df[inp.target].dropna().to_numpy()):
-                raise ValueError(
-                    f"target {inp.target} has values <= 0 in the {p['view']} view: with nonpositive=skip "
-                    "every candidate would be skipped. Use nonpositive: diff_fallback or another view."
-                )
+        if growth and p["view"] == "log_levels":
+            msg = (
+                "view=log_levels with fw_mode=growth: the features are growth rates of LOGS, "
+                "not the growth rates of Franses & Wiemann (2020); use view: levels for the paper's "
+                "method"
+            )
+            log.warning(msg)
+            warnings_.append(msg)
+        if growth and has_nonpositive(df[inp.target].dropna().to_numpy()):
+            raise ValueError(
+                f"target {inp.target} has values <= 0 in the {p['view']} view, so growth-rate "
+                "features are undefined for it. Switch to fw_mode: diff (difference features on "
+                "z-normalised values for every pair), or use another view."
+            )
         per: dict[str, dict[str, Any]] = {}
         finite: dict[str, float] = {}
         skipped: list[str] = []
@@ -205,6 +233,7 @@ class DTWSelector(BaseSelector):
             r = self.compare(df, inp.target, c)
             per[c] = {
                 "distance": r["distance"],
+                "feature_mode": r["feature_mode"],
                 "avg_lag": r["avg_lag"],
                 "n_points": r["n_points"],
                 "flags": r["flags"],
@@ -214,6 +243,7 @@ class DTWSelector(BaseSelector):
             else:
                 skipped.append(c)
         scores = pd.Series(finite, dtype=float)
+        modes = Counter(v["feature_mode"] for v in per.values() if v["feature_mode"] is not None)
         ranking = ranking_from_scores(scores, higher_is_better=False) + sorted(skipped)
         return SelectionResult(
             kind="ranking",
@@ -223,6 +253,7 @@ class DTWSelector(BaseSelector):
             diagnostics={
                 "per_candidate": per,
                 "skipped_ranked_last": sorted(skipped),
+                "feature_mode_counts": dict(sorted(modes.items())),
                 "warnings": warnings_,
                 "lag_sign": "avg_lag > 0: candidate leads the target",
                 "window_months": p["window"],
@@ -245,6 +276,7 @@ class DTWSelector(BaseSelector):
                     "rank": rank,
                     "mnemonic": m,
                     "distance": float("inf") if dist in (None, "inf") else dist,
+                    "feature_mode": d.get("feature_mode"),
                     "avg_lag": d.get("avg_lag"),
                     "n_points": d.get("n_points"),
                     "flags": ";".join(d.get("flags", [])),

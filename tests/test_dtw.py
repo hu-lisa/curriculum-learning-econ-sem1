@@ -188,14 +188,46 @@ def _levels() -> pd.DataFrame:
 
 def test_selector_ranks_identical_shape_first_and_guards_nonpositive():
     inp = _input(_levels(), {"T": 5, "COPY": 5, "NOISE": 5, "SPREAD": 1})
-    res = DTWSelector(view="levels", nonpositive="skip").select(inp)
+    res = DTWSelector(view="levels", fw_mode="growth", nonpositive="skip").select(inp)
     assert res.selected[0] == "COPY" and res.scores["COPY"] == pytest.approx(0.0, abs=1e-12)
     assert res.selected[-1] == "SPREAD" and "SPREAD" not in res.scores.index  # ranked last
     assert "nonpositive_skipped" in res.diagnostics["per_candidate"]["SPREAD"]["flags"]
-    res2 = DTWSelector(view="levels", nonpositive="diff_fallback").select(inp)
-    assert "SPREAD" in res2.scores.index
-    assert "diff_fallback" in res2.diagnostics["per_candidate"]["SPREAD"]["flags"]
+    res2 = DTWSelector(view="levels", fw_mode="diff").select(inp)
+    assert "SPREAD" in res2.scores.index  # diff features are defined for values <= 0
     assert np.isfinite(res2.scores.to_numpy()).all()
+
+
+@pytest.mark.parametrize("fw_mode", ["growth", "diff"])
+def test_one_feature_mode_per_ranking(fw_mode):
+    """Distances from different feature types are on different scales, so one ranking must
+    never mix them: every compared pair uses the same feature mode (here with a candidate that
+    has values <= 0, which used to switch to difference features on its own)."""
+    inp = _input(_levels(), {"T": 5, "COPY": 5, "NOISE": 5, "SPREAD": 1})
+    res = DTWSelector(view="levels", fw_mode=fw_mode).select(inp)
+    per = res.diagnostics["per_candidate"]
+    modes = {v["feature_mode"] for v in per.values() if v["feature_mode"] is not None}
+    assert modes == {fw_mode}
+    assert res.diagnostics["feature_mode_counts"] == {fw_mode: len(res.scores)}
+    assert all(per[m]["feature_mode"] == fw_mode for m in res.scores.index)
+
+
+def test_diff_fallback_is_gone():
+    with pytest.raises(ValueError, match="fw_mode: diff"):
+        DTWSelector(nonpositive="diff_fallback")
+    with pytest.raises(ValueError, match="fw_mode"):
+        DTWSelector(fw_mode="ratio")
+
+
+def test_log_levels_with_growth_features_warns(caplog):
+    inp = _input(_levels(), {"T": 5, "COPY": 5, "NOISE": 5, "SPREAD": 1})
+    with caplog.at_level("WARNING", logger="fredpipe.dtw"):
+        res = DTWSelector(view="log_levels", fw_mode="growth").select(inp)
+    assert any("growth rates of LOGS" in w for w in res.diagnostics["warnings"])
+    assert "growth rates of LOGS" in caplog.text
+    quiet = DTWSelector(view="levels", fw_mode="growth").select(inp)
+    assert not any("LOGS" in w for w in quiet.diagnostics["warnings"])
+    diff = DTWSelector(view="log_levels", fw_mode="diff").select(inp)
+    assert not any("LOGS" in w for w in diff.diagnostics["warnings"])
 
 
 @pytest.mark.parametrize("distance", ["abs", "squared"])
@@ -227,13 +259,14 @@ def test_lookback_trims_to_last_years():
     assert res.diagnostics["per_candidate"]["NOISE"]["n_points"] == 36
 
 
-def test_target_nonpositive_with_skip_is_an_error():
+def test_target_nonpositive_with_growth_is_an_error():
     lv = _levels()
     lv["T"] = lv["SPREAD"]
-    with pytest.raises(ValueError, match="every candidate would be skipped"):
-        DTWSelector(view="levels", nonpositive="skip").select(
-            _input(lv, {"T": 1, "COPY": 5, "NOISE": 5, "SPREAD": 1})
-        )
+    inp = _input(lv, {"T": 1, "COPY": 5, "NOISE": 5, "SPREAD": 1})
+    with pytest.raises(ValueError, match="Switch to fw_mode: diff"):
+        DTWSelector(view="levels", fw_mode="growth").select(inp)
+    res = DTWSelector(view="levels", fw_mode="diff").select(inp)
+    assert res.selected[0] == "SPREAD"  # the target is SPREAD's copy
 
 
 def test_save_artifacts_writes_table_and_plots(tmp_path):

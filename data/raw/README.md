@@ -1,10 +1,19 @@
-# FRED-MD vintages (not committed)
+# FRED-MD vintages
 
-This folder holds FRED-MD monthly vintage CSVs. They are not committed to git (see `.gitignore`):
-each teammate downloads the same file, and every run records the file's SHA-256 so we can check
-that we all used identical data.
+This folder holds FRED-MD monthly vintage CSVs (public data, about 0.5 MB each).
 
-## Where to download
+- **Vintages used by a committed config are committed**, so everyone runs on identical data.
+  Today that is `fred-md-2026-11.csv` (used by `configs/defaults.yaml` and both experiment YAMLs).
+- **Any other vintage is optional** and stays on your machine: `.gitignore` ignores
+  `data/raw/*.csv` except the committed ones.
+- **To commit an experiment that uses a new vintage**, add the file here, add a
+  `!data/raw/fred-md-YYYY-MM.csv` line to `.gitignore`, and commit both with the YAML.
+  `tests/test_data_files.py` fails if a committed config points at a vintage that is missing or
+  ignored.
+
+Every run also records the file's SHA-256, so results can always be traced to the exact data.
+
+## Where to download (only needed for a new vintage)
 
 1. Go to the FRED-MD page maintained by Michael McCracken at the St. Louis Fed:
    <https://www.stlouisfed.org/research/economists/mccracken/fred-databases>

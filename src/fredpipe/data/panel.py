@@ -27,6 +27,10 @@ class Panel:
     split but may keep leading gaps for late-starting series. ``transformed`` is fully cleaned
     and has no missing values when ``cleaning.missing=ffill`` and ``require_full_test=true``.
     Column 0 of both frames is the target.
+
+    ``target_raw`` is the target with its tcode applied and NOTHING else (no outlier removal, no
+    filling): the published data, used as the truth when scoring forecasts. It is never given to
+    a selector or a model.
     """
 
     target: str
@@ -37,6 +41,7 @@ class Panel:
     val: tuple[pd.Period, pd.Period]
     test: tuple[pd.Period, pd.Period]
     dropped: pd.DataFrame  # mnemonic, reason
+    target_raw: pd.Series | None = None  # tcode applied, not cleaned; the scoring truth
 
     @property
     def split(self) -> SplitDates:
@@ -53,6 +58,7 @@ class Panel:
             self,
             levels=self.levels.loc[:end].copy(),
             transformed=self.transformed.loc[:end].copy(),
+            target_raw=None if self.target_raw is None else self.target_raw.loc[:end].copy(),
         )
 
 
@@ -129,6 +135,7 @@ def build_panel(
         val=res.split.val,
         test=res.split.test,
         dropped=res.dropped,
+        target_raw=transformed[target].reindex(res.transformed.index).rename(target),
     )
     manifest = {
         "target": target,

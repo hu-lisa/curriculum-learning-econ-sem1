@@ -47,12 +47,17 @@ def score_by_regime(
     scale: float,
     ar: pd.Series | None = None,
 ) -> dict[str, dict[str, float]]:
-    """``overall``, ``recession`` and ``expansion`` scores (NBER months within the test period)."""
+    """``overall``, ``recession`` and ``expansion`` scores (NBER months within the test period).
+
+    Months where the truth ``y`` is missing are left out of every score (``n`` counts the months
+    actually scored).
+    """
     out = {}
+    ok = y.notna().to_numpy()
     for name, mask in (
-        ("overall", np.ones(len(y), bool)),
-        ("recession", is_recession.to_numpy(bool)),
-        ("expansion", ~is_recession.to_numpy(bool)),
+        ("overall", ok),
+        ("recession", ok & is_recession.to_numpy(bool)),
+        ("expansion", ok & ~is_recession.to_numpy(bool)),
     ):
         ar_rmse = rmse(y[mask], ar[mask]) if ar is not None and mask.any() else None
         out[name] = score(y[mask].to_numpy(), yhat[mask].to_numpy(), scale, ar_rmse)

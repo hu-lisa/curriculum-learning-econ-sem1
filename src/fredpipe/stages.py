@@ -24,7 +24,7 @@ from fredpipe.evaluate.metrics import mase_scale, score_by_regime
 from fredpipe.evaluate.results_table import append_results
 from fredpipe.selection import get_selector, make_selection_input
 from fredpipe.selection.base import BaseSelector, SelectionInput, SelectionResult, validate_result
-from fredpipe.selection.cache import SelectionCache, selection_cache_key
+from fredpipe.selection.cache import SelectionCache, selection_cache_key, selector_source_hash
 from fredpipe.selection.group_report import group_report
 from fredpipe.train.run_one import TargetContext, run_one
 from fredpipe.utils.hashing import to_jsonable
@@ -50,8 +50,14 @@ def prepare_target(
         log.info("%s: dropped %d series (see dropped_series.csv)", target, len(panel.dropped))
     save_prepared(panel, manifest, exp_dir / "prepared" / target)
 
+    # Forecasts use the cleaned series (as the models do); the truth is the raw transformed target.
     y = panel.transformed[target]
-    bench, ar_fit = benchmark_forecasts(y, panel.train, panel.test, cfg.evaluation.ar_order)
+    bench, ar_fit = benchmark_forecasts(
+        y, panel.train, panel.test, cfg.evaluation.ar_order, truth=panel.target_raw
+    )
+    n_missing = int(bench["y_true"].isna().sum())
+    if n_missing:
+        log.warning("%s: %d test month(s) have no published value; not scored", target, n_missing)
     is_rec = (
         recession_indicator(bench.index, recessions)
         if cfg.evaluation.subperiods == "nber"
@@ -67,8 +73,9 @@ def prepare_target(
     bm = {}
     for b in cfg.evaluation.benchmarks:
         s = score_by_regime(bench["y_true"], bench[b], is_rec, scale, ar=bench["ar"])
-        e_b = (bench["y_true"] - bench[b]).to_numpy()
-        e_ar = (bench["y_true"] - bench["ar"]).to_numpy()
+        ok = bench["y_true"].notna()
+        e_b = (bench["y_true"] - bench[b])[ok].to_numpy()
+        e_ar = (bench["y_true"] - bench["ar"])[ok].to_numpy()
         stat, p = dm_test(e_b, e_ar) if b != "ar" else (float("nan"), float("nan"))
         bm[b] = {**s, "dm_vs_ar": {"stat": stat, "pvalue": p}}
     bm["ar_fit"] = {
@@ -78,6 +85,7 @@ def prepare_target(
         "bic": ar_fit.bic,
     }
     bm["mase_scale"] = scale
+    bm["truth"] = "raw transformed target (tcode applied; no outlier removal, no filling)"
     (bdir / "metrics.json").write_text(json.dumps(to_jsonable(bm), indent=2))
     return TargetContext(
         panel=panel,
@@ -101,38 +109,41 @@ class SelectionOutcome:
     from_cache: bool
 
 
-def run_selection(
+def compute_selection(
     cfg: ExperimentConfig,
-    run: RunSpec,
-    ctx: TargetContext,
+    *,
+    selector_name: str,
+    selector_params: dict,
+    selection_seed: int,
+    draw: int | None,
+    panel: Panel,
+    vintage_sha: str,
     cache: SelectionCache,
-    sel_dir: Path,
     refresh: bool = False,
-) -> SelectionOutcome:
-    """Run (or load from cache) one selector for one target and draw; write selection/<...>/.
+) -> tuple[SelectionOutcome, str]:
+    """Run one selector on ``panel`` (or load it from the cache); returns the outcome and key.
 
-    ``refresh=True`` (``--force``) ignores a cached result, recomputes it and overwrites the cache:
-    the cache key does not include the selector's code, so an edited selector needs this.
+    ``refresh=True`` (``--force``) ignores a cached result, recomputes it and overwrites it.
     """
-    panel = ctx.panel
-    selector = get_selector(run.selector)(**run.selector_params)
-    inp = make_selection_input(panel, seed=run.selection_seed)
+    selector = get_selector(selector_name)(**selector_params)
+    inp = make_selection_input(panel, seed=selection_seed)
     key = selection_cache_key(
-        vintage_sha=ctx.vintage_sha,
+        vintage_sha=vintage_sha,
         inp=inp,
         cleaning=dataclasses.asdict(cfg.cleaning),
         selector=selector,
-        selection_seed=run.selection_seed,
+        selection_seed=selection_seed,
     )
+    label = selector_name if draw is None else f"{selector_name}-d{draw}"
     hit = None if refresh else cache.load(key, selector.output_kind)
     if hit is not None:
         result, fitted = hit
         if fitted is not None:
             selector = fitted
         from_cache = True
-        log.info("selection %s/%s: cache hit %s", run.target, run.selection_label, key[:12])
+        log.info("selection %s/%s: cache hit %s", panel.target, label, key[:12])
     else:
-        log.info("selection %s/%s: computing", run.target, run.selection_label)
+        log.info("selection %s/%s: computing", panel.target, label)
         result = selector.select(inp)
         from_cache = False
     validate_result(result, inp, selector)
@@ -141,10 +152,77 @@ def run_selection(
             key,
             result,
             selector,
-            meta={"target": run.target, "selector": run.selector, "draw": run.draw},
+            meta={"target": panel.target, "selector": selector_name, "draw": draw},
         )
-    _write_selection_dir(cfg, run, panel, inp, result, selector, key, sel_dir, fresh=not from_cache)
-    return SelectionOutcome(result=result, selector=selector, inp=inp, from_cache=from_cache)
+    outcome = SelectionOutcome(result=result, selector=selector, inp=inp, from_cache=from_cache)
+    return outcome, key
+
+
+def run_selection(
+    cfg: ExperimentConfig,
+    run: RunSpec,
+    ctx: TargetContext,
+    cache: SelectionCache,
+    sel_dir: Path,
+    refresh: bool = False,
+) -> SelectionOutcome:
+    """Run (or load from cache) one selector for one target and draw; write selection/<...>/."""
+    out, key = compute_selection(
+        cfg,
+        selector_name=run.selector,
+        selector_params=run.selector_params,
+        selection_seed=run.selection_seed,
+        draw=run.draw,
+        panel=ctx.panel,
+        vintage_sha=ctx.vintage_sha,
+        cache=cache,
+        refresh=refresh,
+    )
+    _write_selection_dir(
+        cfg,
+        run,
+        ctx.panel,
+        out.inp,
+        out.result,
+        out.selector,
+        key,
+        sel_dir,
+        fresh=not out.from_cache,
+    )
+    return out
+
+
+def subset_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCache) -> dict:
+    """Sizes of every subset selection, per target: ``{target: [n, ...]}`` (sorted, unique).
+
+    Used by the run planner to add random-k runs at each subset's size. Builds each target's
+    panel in memory and runs (or loads from the cache) the subset selectors; nothing else is
+    written.
+    """
+    sizes: dict[str, list[int]] = {}
+    subset_sels = [s for s in cfg.selection.selector if get_selector(s).output_kind == "subset"]
+    for target in cfg.data.targets:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            panel, _ = build_panel(vintage, metadata, cfg.data, cfg.cleaning, target)
+        found: set[int] = set()
+        for sel in subset_sels:
+            params = cfg.selection.params_for(sel)
+            n_draws = params.get("n_draws")
+            for draw in range(int(n_draws)) if n_draws else [None]:
+                out, _ = compute_selection(
+                    cfg,
+                    selector_name=sel,
+                    selector_params=params,
+                    selection_seed=0 if draw is None else int(draw),
+                    draw=draw,
+                    panel=panel,
+                    vintage_sha=vintage.sha256,
+                    cache=cache,
+                )
+                found.add(len(out.result.selected))
+        sizes[target] = sorted(found)
+    return sizes
 
 
 def _write_selection_dir(
@@ -189,6 +267,7 @@ def _write_selection_dir(
         "draw": run.draw,
         "selection_seed": run.selection_seed,
         "cache_key": key,
+        "selector_source_sha256": selector_source_hash(type(selector)),
         "train": [str(inp.train_start), str(inp.train_end)],
         "n_candidates": len(inp.candidates),
         "higher_is_better": result.higher_is_better,

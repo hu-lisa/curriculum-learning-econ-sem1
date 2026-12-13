@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -18,7 +19,11 @@ from fredpipe.data.load import load_metadata, load_vintage
 from fredpipe.data.panel import Panel, build_panel
 from fredpipe.selection import get_selector, list_selectors, make_selection_input
 from fredpipe.selection.base import SelectionResult, ranking_from_scores, validate_result
-from fredpipe.selection.cache import SelectionCache
+from fredpipe.selection.cache import (
+    SelectionCache,
+    selection_cache_key,
+    selector_source_files,
+)
 from fredpipe.selection.cutoff import apply_cutoff
 from fredpipe.selection.group_report import group_report
 
@@ -177,6 +182,48 @@ def test_group_report_ranking_and_subset(panel):
     assert len(gs) == 1 and gs["share_target_group"].iloc[0] == 1.0
     assert 0 < gs["random_share_target_group"].iloc[0] < 1
     assert group_report(SelectionResult(kind="derived", selected=["X"]), meta, "INDPRO", []) is None
+
+
+def test_cache_key_changes_when_selector_code_changes(tmp_path, panel, monkeypatch):
+    """Editing a selector's source must invalidate its cached results (same name and params)."""
+    import importlib.util
+
+    src = tmp_path / "edited_selector.py"
+    code = (
+        "from fredpipe.selection.base import BaseSelector, SelectionResult\n"
+        "class Edited(BaseSelector):\n"
+        "    name = 'edited'\n"
+        "    output_kind = 'subset'\n"
+        "    def select(self, inp):\n"
+        "        return SelectionResult(kind='subset', selected=inp.candidates[:2])\n"
+    )
+
+    def key() -> str:
+        spec = importlib.util.spec_from_file_location("edited_selector", src)
+        mod = importlib.util.module_from_spec(spec)
+        monkeypatch.setitem(sys.modules, "edited_selector", mod)  # as a normal import would
+        spec.loader.exec_module(mod)
+        return selection_cache_key(
+            vintage_sha="v",
+            inp=make_selection_input(panel),
+            cleaning={},
+            selector=mod.Edited(),
+            selection_seed=0,
+        )
+
+    src.write_text(code)
+    k1 = key()
+    assert key() == k1  # stable while the code is unchanged
+    src.write_text(code.replace("[:2]", "[:3]"))
+    assert key() != k1
+
+
+def test_selector_source_files_cover_a_selector_package():
+    files = {p.name for p in selector_source_files(get_selector("dtw"))}
+    assert {"selector.py", "core.py", "features.py"} <= files
+    assert [p.name for p in selector_source_files(get_selector("correlation"))] == [
+        "correlation.py"
+    ]
 
 
 def test_cache_roundtrip_including_derived(tmp_path, panel):

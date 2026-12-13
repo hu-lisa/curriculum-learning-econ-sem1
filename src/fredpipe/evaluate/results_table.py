@@ -10,7 +10,8 @@ COLUMNS = [
     "experiment", "run_id", "target", "selector", "selection_kind", "selector_params_json", "draw",
     "k", "n_selected", "role", "model", "model_params_json", "input_len", "horizon", "seed",
     "train_end", "val_end", "test_start", "test_end", "vintage_sha", "git_commit", "rmse", "mae",
-    "mase", "rel_rmse_ar", "dm_stat", "dm_pvalue", "rmse_recession", "rmse_expansion", "n_test",
+    "mase", "rel_rmse_ar", "dm_stat", "dm_pvalue", "rmse_recession", "rmse_expansion",
+    "n_recession", "n_expansion", "n_test",
     "best_epoch", "train_seconds", "created_at",
 ]  # fmt: skip
 

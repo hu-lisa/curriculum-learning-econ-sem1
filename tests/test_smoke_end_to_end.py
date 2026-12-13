@@ -11,7 +11,7 @@ import yaml
 
 from fredpipe.evaluate.results_table import COLUMNS, read_results
 from fredpipe.pipeline import run_experiment
-from fredpipe.report.report import build_report
+from fredpipe.report.report import build_report, error_vs_k_series
 from fredpipe.selection import get_selector
 
 REPO = Path(__file__).resolve().parents[1]
@@ -40,18 +40,21 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
     out = tmp_path / "outputs"
     summary = run_experiment(exp_yaml, outputs_root=out)
     n_runs = len(summary.plan.runs)
-    assert n_runs == 8 and len(summary.completed) == 8
+    # k=0 runs once (target_only) and is shared by dtw, correlation and both random-k draws
+    assert n_runs == 5 and len(summary.completed) == 5
 
     # results table
     res = read_results(out / "results" / "results.parquet", "smoke_test")
-    assert list(res.columns) == COLUMNS and len(res) == 8
+    assert list(res.columns) == COLUMNS and len(res) == 5
     assert res["rmse"].notna().all() and (res["n_test"] == 120).all()
-    assert set(res["selector"]) == {"dtw", "correlation", "random_k"}
-    assert sorted(res["k"].unique()) == [0, 5]
+    assert (res["n_recession"] + res["n_expansion"] == res["n_test"]).all()
+    assert set(res["selector"]) == {"target_only", "dtw", "correlation", "random_k"}
+    assert set(res.loc[res.selector == "target_only", "k"]) == {0}
+    assert set(res.loc[res.selector != "target_only", "k"]) == {5}
 
     # experiment folder layout (SPEC.md §5)
     exp = out / "runs" / "smoke_test"
-    assert (exp / "experiment.yaml").exists() and len(pd.read_csv(exp / "run_list.csv")) == 8
+    assert (exp / "experiment.yaml").exists() and len(pd.read_csv(exp / "run_list.csv")) == 5
     for f in (
         "panel_levels.parquet",
         "panel_transformed.parquet",
@@ -76,7 +79,7 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
         assert pred["date"].iloc[0] == "2015-01" and pred["date"].iloc[-1] == "2024-12"
         m = json.loads((exp / run_id / "metrics.json").read_text())
         assert {"overall", "recession", "expansion", "dm_vs_ar"} <= set(m)
-    assert len(list((out / "cache" / "selection").glob("*.json"))) == 4
+    assert len(list((out / "cache" / "selection").glob("*.json"))) == 5
 
     # report
     rep = build_report("smoke_test", out)
@@ -84,6 +87,13 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
         assert (rep / f).exists()
     summ = pd.read_csv(rep / "summary_by_selector_k.csv")
     assert {"rmse_mean", "rmse_sd", "n_seeds", "n_draws"} <= set(summ.columns)
+    # the shared k=0 run is the first point of every ranking line and of the random-k band
+    lines, points, band = error_vs_k_series(res)
+    k0 = float(res.loc[res.selector == "target_only", "rmse"].mean())
+    for name in ("dtw", "correlation"):
+        assert list(lines[name]["k"]) == [0, 5] and lines[name]["mean"].iloc[0] == k0
+    assert list(band["k"]) == [0, 5] and band["q10"].iloc[0] == band["q90"].iloc[0] == k0
+    assert not points  # target_only is not drawn as a separate point
 
     # re-running skips finished runs and reads selections from the cache;
     # --force re-runs them and recomputes the selections (an edited selector must take effect)
@@ -92,13 +102,13 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
     original = cls.select
     monkeypatch.setattr(cls, "select", lambda self, inp: calls.append(1) or original(self, inp))
     again = run_experiment(exp_yaml, outputs_root=out)
-    assert len(again.skipped_existing) == 8 and not again.completed
+    assert len(again.skipped_existing) == 5 and not again.completed
     assert calls == []  # cache hit
     forced = run_experiment(exp_yaml, outputs_root=out, force=True)
-    assert len(forced.completed) == 8
+    assert len(forced.completed) == 5
     assert calls == [1]  # recomputed once, then shared by every k
     assert (
-        len(read_results(out / "results" / "results.parquet", "smoke_test")) == 8
+        len(read_results(out / "results" / "results.parquet", "smoke_test")) == 5
     )  # replaced, not appended
 
 
@@ -108,13 +118,23 @@ def test_subset_and_derived_paths_end_to_end(tmp_path, synth_vintage):
         synth_vintage,
         tmp_path / "kinds.yaml",
         name="kinds_smoke",
-        selection={"selector": ["example_pc1", "same_group", "target_only"]},
+        selection={
+            "selector": ["example_pc1", "same_group", "target_only", "random_k"],
+            "params": {"random_k": {"n_draws": 1}},
+            "cutoff": {"type": "top_k", "k": [0, 3]},  # same_group has 5 series here
+        },
         training={"epochs": 1, "patience": 1, "device": "cpu"},
     )
     out = tmp_path / "outputs"
     summary = run_experiment(exp_yaml, outputs_root=out)
-    assert len(summary.completed) == 3
-    res = read_results(out / "results" / "results.parquet", "kinds_smoke").set_index("selector")
+    # example_pc1, same_group, target_only (also k=0 for random_k), random_k at k=3 and at
+    # same_group's size (5)
+    assert len(summary.completed) == 5
+    allres = read_results(out / "results" / "results.parquet", "kinds_smoke")
+    rk = allres[allres.selector == "random_k"]
+    res = allres[allres.selector != "random_k"].set_index("selector")
+    assert sorted(rk["k"]) == [3, 5] and res.loc["same_group", "n_selected"] == 5
+    assert (rk["k"] == rk["n_selected"]).all()
     assert (
         res.loc["example_pc1", "selection_kind"] == "derived" and res.loc["example_pc1", "k"] == 1
     )

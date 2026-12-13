@@ -18,11 +18,12 @@ selection:
   selector: [dtw, random_k, correlation, same_group]
   params:
     dtw:
-      view: log_levels
+      view: levels
       scaling: znorm
       distance: franses_wiemann
       fw_weights: {local: 1.0, global: 1.0}
-      nonpositive: diff_fallback
+      fw_mode: growth
+      nonpositive: skip
       window: 12
       normalize: n_plus_m
       lookback_years: null

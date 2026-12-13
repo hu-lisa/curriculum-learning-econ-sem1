@@ -43,7 +43,7 @@ class TargetContext:
 
     panel: Panel
     vintage_sha: str
-    benchmarks: pd.DataFrame  # index = test dates; y_true, random_walk, mean, ar
+    benchmarks: pd.DataFrame  # index = test dates; y_true (raw), random_walk, mean, ar
     is_recession: pd.Series  # index = test dates
     mase_scale: float
 
@@ -152,13 +152,15 @@ def run_one(
     res = read_test_results(ckpt_root / "test_results", meta)
     dates = pd.PeriodIndex(window_target_dates(meta, "test", horizon=1), freq="M", name="date")
     y_pred = pd.Series(res["prediction"][:, 0, 0].astype(float), index=dates)
-    y_true = panel.transformed[panel.target].loc[dates].astype(float)
-    if not np.allclose(res["targets"][:, 0, 0], y_true.to_numpy(), rtol=1e-4, atol=1e-5):
+    y_input = panel.transformed[panel.target].loc[dates].astype(float)  # cleaned, what BasicTS saw
+    if not np.allclose(res["targets"][:, 0, 0], y_input.to_numpy(), rtol=1e-4, atol=1e-5):
         raise AssertionError(
             "BasicTS test targets do not match the panel: prediction alignment is off"
         )
     if not dates.equals(ctx.benchmarks.index):
         raise AssertionError("model and benchmark test months differ")
+    # Score against the published data: the raw transformed target, not the cleaned one.
+    y_true = ctx.benchmarks["y_true"].astype(float)
     is_rec = ctx.is_recession.loc[dates]
     pd.DataFrame(
         {
@@ -172,7 +174,8 @@ def run_one(
     # ---- score
     ar = ctx.benchmarks["ar"]
     scores = score_by_regime(y_true, y_pred, is_rec, ctx.mase_scale, ar=ar)
-    dm_stat, dm_p = dm_test((y_true - y_pred).to_numpy(), (y_true - ar).to_numpy(), h=1)
+    ok = y_true.notna()
+    dm_stat, dm_p = dm_test((y_true - y_pred)[ok].to_numpy(), (y_true - ar)[ok].to_numpy(), h=1)
     best_epoch = _best_epoch(ckpt_root, run.model)
     metrics = {
         **scores,
@@ -183,8 +186,11 @@ def run_one(
             "h": 1,
             "correction": "HLN",
         },
+        "n_recession": scores["recession"]["n"],
+        "n_expansion": scores["expansion"]["n"],
         "best_epoch": best_epoch,
         "units": "transformed target (tcode applied), real units (rescale=True)",
+        "truth": "raw transformed target (tcode applied; no outlier removal, no filling)",
     }
     (run_dir / "metrics.json").write_text(json.dumps(to_jsonable(metrics), indent=2))
 
@@ -237,7 +243,9 @@ def run_one(
         "dm_pvalue": dm_p,
         "rmse_recession": scores["recession"]["rmse"],
         "rmse_expansion": scores["expansion"]["rmse"],
-        "n_test": int(len(dates)),
+        "n_recession": scores["recession"]["n"],
+        "n_expansion": scores["expansion"]["n"],
+        "n_test": scores["overall"]["n"],
         "best_epoch": best_epoch,
         "train_seconds": train_seconds,
         "created_at": finished.isoformat(),

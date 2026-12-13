@@ -1,6 +1,8 @@
 """Benchmark forecasts on the test months (F42; SPEC.md §3.7).
 
-All use the target's transformed series (the same values the model is scored on):
+Inputs are the target's CLEANED transformed series (the same values the model sees); the truth
+(``y_true``) is the RAW transformed series when given (tcode applied, no outlier removal, no
+filling: the published data):
 
 - ``random_walk``: ŷ_{t} = y_{t−1}
 - ``mean``: the training-period mean
@@ -77,10 +79,13 @@ def benchmark_forecasts(
     train: tuple[pd.Period, pd.Period],
     test: tuple[pd.Period, pd.Period],
     ar_order: str | int = "bic",
+    truth: pd.Series | None = None,
 ) -> tuple[pd.DataFrame, ARFit]:
     """Forecast every test month with random walk, training mean and AR(p).
 
-    Returns a frame indexed by date with columns ``y_true, random_walk, mean, ar`` and the AR fit.
+    ``y`` (cleaned) feeds the forecasts and the AR fit; ``truth`` (default: ``y``) gives
+    ``y_true``. Returns a frame indexed by date with columns ``y_true, random_walk, mean, ar``
+    and the AR fit.
     """
     y_train = y.loc[train[0] : train[1]]
     fit = fit_ar(y_train.to_numpy(), ar_order)
@@ -88,7 +93,7 @@ def benchmark_forecasts(
     prev = y.shift(1).loc[dates]
     df = pd.DataFrame(
         {
-            "y_true": y.loc[dates],
+            "y_true": (y if truth is None else truth).reindex(dates),
             "random_walk": prev,
             "mean": float(y_train.mean()),
             "ar": ar_forecast(y, fit, dates),

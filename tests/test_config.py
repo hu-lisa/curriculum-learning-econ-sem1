@@ -14,6 +14,7 @@ from fredpipe.config import (
     config_from_dict,
     expand_runs,
     load_config,
+    needs_subset_sizes,
     ratios_to_dates,
     run_table,
 )
@@ -124,8 +125,9 @@ def test_sweep_expansion_counts_and_order():
     e["selection"]["selector"] = ["toy_rank", "toy_random", "example_pc1"]
     cfg = config_from_dict(e)
     runs = expand_runs(cfg, "a" * 64, "b" * 64)
-    # per target: toy_rank 3k*2L*2s=12; toy_random 3 draws*3k*2L*2s=36; example_pc1 2L*2s=4
-    assert len(runs) == 2 * (12 + 36 + 4)
+    # per target: shared k=0 (target_only) 2L*2s=4; toy_rank k in {2, all}: 2k*2L*2s=8;
+    # toy_random 3 draws*2k*2L*2s=24; example_pc1 2L*2s=4
+    assert len(runs) == 2 * (4 + 8 + 24 + 4)
     t = run_table(runs)
     assert list(t.columns[:3]) == ["run_id", "target", "selector"]
     der = t[t.selector == "example_pc1"]
@@ -138,7 +140,9 @@ def test_run_id_format_and_stability():
     r1 = expand_runs(cfg, "a" * 64, "b" * 64)
     r2 = expand_runs(cfg, "a" * 64, "b" * 64)
     assert [r.run_id for r in r1] == [r.run_id for r in r2]
-    pat = re.compile(r"^INDPRO__toy_rank__k(0|2|all)__DLinear__L12__s[01]__[0-9a-f]{8}$")
+    pat = re.compile(
+        r"^INDPRO__(toy_rank__k(2|all)|target_only__ksub)__DLinear__L12__s[01]__[0-9a-f]{8}$"
+    )
     assert all(pat.match(r.run_id) for r in r1), [r.run_id for r in r1]
     # the data checksum is part of the hash
     r3 = expand_runs(cfg, "c" * 64, "b" * 64)
@@ -156,8 +160,43 @@ def test_draw_in_run_id():
     e["selection"]["selector"] = ["toy_random"]
     e["selection"]["params"] = {"toy_random": {"n_draws": 2}}
     runs = expand_runs(config_from_dict(e), "a" * 64, "b" * 64)
+    runs = [r for r in runs if r.selector == "toy_random"]
     assert {r.run_id.split("__")[1] for r in runs} == {"toy_random-d0", "toy_random-d1"}
     assert {r.selection_seed for r in runs} == {0, 1}
+
+
+def test_k0_runs_once_per_target_for_all_ranking_selectors():
+    e = _exp(data={"targets": ["INDPRO", "PAYEMS"]})
+    e["selection"]["selector"] = ["toy_rank", "toy_random", "same_group"]
+    t = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64))
+    k0 = t[t["k"].astype(str) == "0"]
+    assert k0.empty  # no ranking selector runs k=0 itself
+    shared = t[t.selector == "target_only"]
+    assert len(shared) == 2 * 2  # targets x seeds, NOT x ranking selectors x draws
+    assert set(t[t.selector == "toy_rank"]["k"]) == {2, "all"}
+    # listing target_only explicitly does not duplicate it
+    e["selection"]["selector"] = ["target_only", "toy_rank"]
+    t2 = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64))
+    assert (t2.selector == "target_only").sum() == 4
+    # no k=0 in the sweep: nothing is added
+    e["selection"] = {"selector": ["toy_rank"], "cutoff": {"type": "top_k", "k": [2]}}
+    t3 = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64))
+    assert set(t3.selector) == {"toy_rank"}
+
+
+def test_random_k_also_runs_at_each_subset_size():
+    e = _exp()
+    e["selection"]["selector"] = ["random_k", "toy_rank", "same_group"]
+    e["selection"]["params"] = {"random_k": {"n_draws": 2}}
+    cfg = config_from_dict(e)
+    assert needs_subset_sizes(cfg)
+    t = run_table(expand_runs(cfg, "a" * 64, "b" * 64, subset_sizes={"INDPRO": [0, 2, 7]}))
+    rk = t[t.selector == "random_k"]
+    assert list(rk[(rk.draw == 0) & (rk.seed == 0)]["k"]) == [2, 7, "all"]  # 0 shared, 2 swept
+    assert (rk[rk["k"].astype(str) == "7"]["note"] == "random-k at a subset's size").all()
+    assert set(t[t.selector == "toy_rank"]["k"]) == {2, "all"}  # only random_k gets sizes
+    e["selection"]["selector"] = ["random_k", "toy_rank"]
+    assert not needs_subset_sizes(config_from_dict(e))
 
 
 @pytest.mark.parametrize("name", ["smoke_test", "dtw_indpro_k_sweep"])

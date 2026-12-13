@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from fredpipe.evaluate.results_table import COLUMNS, read_results
+from fredpipe.evaluate.results_table import COLUMNS, append_results, read_results
 from fredpipe.pipeline import run_experiment
 from fredpipe.report.report import build_report, error_vs_k_series
 from fredpipe.selection import get_selector
@@ -87,6 +87,12 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
         assert (rep / f).exists()
     summ = pd.read_csv(rep / "summary_by_selector_k.csv")
     assert {"rmse_mean", "rmse_sd", "n_seeds", "n_draws"} <= set(summ.columns)
+    # a row left over from an old run id (e.g. before a selector was edited) is not reported
+    stale = res.iloc[[1]].assign(run_id="INDPRO__dtw__k5__old", rmse=99.0)
+    append_results(out / "results" / "results.parquet", stale.to_dict("records"))
+    build_report("smoke_test", out)
+    summ2 = pd.read_csv(rep / "summary_by_selector_k.csv")
+    assert summ2["rmse_mean"].max() < 99 and summ2["n_runs"].sum() == 5
     # the shared k=0 run is the first point of every ranking line and of the random-k band
     lines, points, band = error_vs_k_series(res)
     k0 = float(res.loc[res.selector == "target_only", "rmse"].mean())
@@ -107,9 +113,8 @@ def test_smoke_test_yaml_end_to_end(tmp_path, synth_vintage, monkeypatch):
     forced = run_experiment(exp_yaml, outputs_root=out, force=True)
     assert len(forced.completed) == 5
     assert calls == [1]  # recomputed once, then shared by every k
-    assert (
-        len(read_results(out / "results" / "results.parquet", "smoke_test")) == 5
-    )  # replaced, not appended
+    # forced runs replace their rows instead of appending (6 = 5 runs + the stale row above)
+    assert len(read_results(out / "results" / "results.parquet", "smoke_test")) == 6
 
 
 def test_subset_and_derived_paths_end_to_end(tmp_path, synth_vintage):
@@ -127,13 +132,13 @@ def test_subset_and_derived_paths_end_to_end(tmp_path, synth_vintage):
     )
     out = tmp_path / "outputs"
     summary = run_experiment(exp_yaml, outputs_root=out)
-    # example_pc1, same_group, target_only (also k=0 for random_k), random_k at k=3 and at
-    # same_group's size (5)
-    assert len(summary.completed) == 5
+    # example_pc1, same_group, target_only (also k=0 for random_k), and random_k at k=3, at
+    # example_pc1's size (1 column) and at same_group's size (5)
+    assert len(summary.completed) == 6
     allres = read_results(out / "results" / "results.parquet", "kinds_smoke")
     rk = allres[allres.selector == "random_k"]
     res = allres[allres.selector != "random_k"].set_index("selector")
-    assert sorted(rk["k"]) == [3, 5] and res.loc["same_group", "n_selected"] == 5
+    assert sorted(rk["k"]) == [1, 3, 5] and res.loc["same_group", "n_selected"] == 5
     assert (rk["k"] == rk["n_selected"]).all()
     assert (
         res.loc["example_pc1", "selection_kind"] == "derived" and res.loc["example_pc1", "k"] == 1

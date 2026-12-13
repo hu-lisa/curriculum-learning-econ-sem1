@@ -153,9 +153,20 @@ def build_report(experiment: str, outputs_root: str | Path = "outputs") -> Path:
         raise ValueError(
             f"no results for experiment {experiment!r} in {root / 'results' / 'results.parquet'}"
         )
+    exp_dir = root / "runs" / experiment
+    run_list = exp_dir / "run_list.csv"
+    if run_list.exists():
+        # Only the runs of the experiment's current plan: after a selector is edited its runs get
+        # new ids, and rows under the old ids must not be averaged in.
+        current = set(pd.read_csv(run_list)["run_id"])
+        stale = int((~df["run_id"].isin(current)).sum())
+        if stale:
+            log.info("%s: ignoring %d result row(s) not in the current run list", experiment, stale)
+        df = df[df["run_id"].isin(current)]
+        if df.empty:
+            raise ValueError(f"no results for the current run list of {experiment!r}")
     out = root / "reports" / experiment
     out.mkdir(parents=True, exist_ok=True)
-    exp_dir = root / "runs" / experiment
     summary_table(df).to_csv(out / "summary_by_selector_k.csv", index=False)
 
     for target, dt in df.groupby("target"):

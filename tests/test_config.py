@@ -14,7 +14,7 @@ from fredpipe.config import (
     config_from_dict,
     expand_runs,
     load_config,
-    needs_subset_sizes,
+    needs_selection_sizes,
     ratios_to_dates,
     run_table,
 )
@@ -184,19 +184,41 @@ def test_k0_runs_once_per_target_for_all_ranking_selectors():
     assert set(t3.selector) == {"toy_rank"}
 
 
-def test_random_k_also_runs_at_each_subset_size():
+def test_random_k_also_runs_at_each_subset_and_derived_size():
     e = _exp()
     e["selection"]["selector"] = ["random_k", "toy_rank", "same_group"]
     e["selection"]["params"] = {"random_k": {"n_draws": 2}}
     cfg = config_from_dict(e)
-    assert needs_subset_sizes(cfg)
-    t = run_table(expand_runs(cfg, "a" * 64, "b" * 64, subset_sizes={"INDPRO": [0, 2, 7]}))
+    assert needs_selection_sizes(cfg)
+    t = run_table(expand_runs(cfg, "a" * 64, "b" * 64, selection_sizes={"INDPRO": [0, 2, 7]}))
     rk = t[t.selector == "random_k"]
     assert list(rk[(rk.draw == 0) & (rk.seed == 0)]["k"]) == [2, 7, "all"]  # 0 shared, 2 swept
-    assert (rk[rk["k"].astype(str) == "7"]["note"] == "random-k at a subset's size").all()
+    assert (rk[rk["k"].astype(str) == "7"]["note"] == "random-k at a subset/derived size").all()
     assert set(t[t.selector == "toy_rank"]["k"]) == {2, "all"}  # only random_k gets sizes
+    e["selection"]["selector"] = ["random_k", "toy_rank", "example_pc1"]  # derived counts too
+    assert needs_selection_sizes(config_from_dict(e))
     e["selection"]["selector"] = ["random_k", "toy_rank"]
-    assert not needs_subset_sizes(config_from_dict(e))
+    assert not needs_selection_sizes(config_from_dict(e))
+
+
+def test_editing_a_selector_gives_its_runs_new_ids(monkeypatch):
+    """Finished runs are skipped by run id, so a selector's code must be part of the id:
+    otherwise its old results would be reused after an edit."""
+    import fredpipe.selection.cache as cache_mod
+
+    e = _exp()
+    e["selection"]["selector"] = ["toy_rank", "same_group"]
+    cfg = config_from_dict(e)
+    before = {r.run_id: r.selector for r in expand_runs(cfg, "a" * 64, "b" * 64)}
+    real = cache_mod.selector_source_hash
+    monkeypatch.setattr(
+        cache_mod,
+        "selector_source_hash",
+        lambda cls: "edited" if cls.name == "toy_rank" else real(cls),
+    )
+    after = {r.run_id: r.selector for r in expand_runs(cfg, "a" * 64, "b" * 64)}
+    changed = {sel for rid, sel in after.items() if rid not in before}
+    assert changed == {"toy_rank"}  # only the edited selector's runs get new ids
 
 
 @pytest.mark.parametrize("name", ["smoke_test", "dtw_indpro_k_sweep"])

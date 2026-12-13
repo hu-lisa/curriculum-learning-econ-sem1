@@ -581,8 +581,13 @@ def resolved_run_config(
 ) -> dict[str, Any]:
     """The fully resolved config of one run. Its SHA-256 gives ``hash8`` in the run id.
 
-    File paths are replaced by content checksums so the hash is the same on every machine.
+    File paths are replaced by content checksums so the hash is the same on every machine. The
+    selector's source hash is included, so editing a selector gives its runs new ids (they are
+    re-run instead of reused).
     """
+    from fredpipe.selection.cache import selector_source_hash
+    from fredpipe.selection.registry import get_selector
+
     d = cfg.data
     return {
         "data": {
@@ -599,6 +604,7 @@ def resolved_run_config(
         "cleaning": dataclasses.asdict(cfg.cleaning),
         "selection": {
             "selector": selector,
+            "source_sha256": selector_source_hash(get_selector(selector)),
             "kind": kind,
             "params": selector_params,
             "draw": draw,
@@ -623,19 +629,20 @@ def resolved_run_config(
 
 
 SHARED_K0_SELECTOR = "target_only"  # runs k=0 once per target for every ranking selector
-RANDOM_K_SELECTOR = "random_k"  # also runs at each subset's size (equal-size comparison)
+RANDOM_K_SELECTOR = "random_k"  # also runs at each subset/derived size (equal-size comparison)
+SIZED_KINDS = ("subset", "derived")  # kinds whose size gets a matching random-k run
 
 
-def needs_subset_sizes(cfg: ExperimentConfig) -> bool:
-    """True when the run list depends on subset sizes: random_k is swept with top_k and at least
-    one subset selector is in the experiment."""
+def needs_selection_sizes(cfg: ExperimentConfig) -> bool:
+    """True when the run list depends on selection sizes: random_k is swept with top_k and at
+    least one subset or derived selector is in the experiment."""
     from fredpipe.selection.registry import get_selector
 
     sels = cfg.selection.selector
     return (
         cfg.selection.cutoff.type == "top_k"
         and RANDOM_K_SELECTOR in sels
-        and any(get_selector(s).output_kind == "subset" for s in sels if s != SHARED_K0_SELECTOR)
+        and any(get_selector(s).output_kind in SIZED_KINDS for s in sels if s != SHARED_K0_SELECTOR)
     )
 
 
@@ -643,7 +650,7 @@ def expand_runs(
     cfg: ExperimentConfig,
     vintage_sha: str,
     metadata_sha: str,
-    subset_sizes: dict[str, list[int]] | None = None,
+    selection_sizes: dict[str, list[int]] | None = None,
 ) -> list[RunSpec]:
     """Expand the sweep into one :class:`RunSpec` per run (SPEC.md §4).
 
@@ -655,9 +662,9 @@ def expand_runs(
 
     - k=0 (the target alone) is the same for every ranking selector, so it runs ONCE per target
       as the ``target_only`` baseline, which the report reuses as every ranking's k=0 point.
-    - ``random_k`` also runs at each size in ``subset_sizes[target]`` (sizes of the subset
-      selections, from :func:`fredpipe.stages.subset_sizes`), so every subset sits next to a
-      random-k band of the same size.
+    - ``random_k`` also runs at each size in ``selection_sizes[target]`` (number of extra columns
+      of every subset and derived selection, from :func:`fredpipe.stages.selection_sizes`), so
+      each of them sits next to a random-k band of the same size.
     """
     from fredpipe.selection.registry import get_selector
 
@@ -680,7 +687,8 @@ def expand_runs(
                 swept = [k for k in cfg.selection.cutoff.k if not (share_k0 and k == 0)]
                 if sel == RANDOM_K_SELECTOR:
                     have = {k for k in swept if isinstance(k, int)}
-                    extra_ks = {n for n in (subset_sizes or {}).get(target, []) if n > 0} - have
+                    sizes = (selection_sizes or {}).get(target, [])
+                    extra_ks = {n for n in sizes if n > 0} - have
                 ints = sorted({k for k in swept if isinstance(k, int)} | extra_ks)
                 ks: list[int | str | None] = ints + (["all"] if "all" in swept else [])
                 note = "k=0 shared: see target_only" if share_k0 else ""
@@ -735,7 +743,9 @@ def expand_runs(
                                         input_len=L,
                                         seed=seed,
                                         note=(
-                                            "random-k at a subset's size" if k in extra_ks else note
+                                            "random-k at a subset/derived size"
+                                            if k in extra_ks
+                                            else note
                                         ),
                                         resolved=resolved,
                                     )

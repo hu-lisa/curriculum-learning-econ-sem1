@@ -1,6 +1,6 @@
 # Pipeline technical spec
 
-**Status:** v1.1 (2026-12-13; selector outputs loosened to ranking / subset / derived). This is the build contract: the file layout, the interfaces and the file formats. For the reasons behind each feature, read `README.md`. Feature IDs (F1–F49) match the README's feature table.
+**Status:** v1.2 (2026-12-13; DTW `fw_mode`, scoring against the raw target, shared k=0, random-k at subset/derived sizes, selector code in cache keys and run ids; v1.1: selector outputs loosened to ranking / subset / derived). This is the build contract: the file layout, the interfaces and the file formats. For the reasons behind each feature, read `README.md`. Feature IDs (F1–F49) match the README's feature table.
 
 **BasicTS target version:** `basicts==1.1.0` (PyPI). The facts below were checked against that wheel's source:
 - `BasicTSForecastingDataset` loads `{train,val,test}_data.npy` (and `*_timestamps.npy`) from `data_file_path`. It slices windows `[i : i+input_len]` as inputs and `[i+input_len : i+input_len+output_len]` as targets.
@@ -128,11 +128,12 @@ selection:
   selector: [dtw, random_k, correlation, same_group]   # sweepable
   params:                              # per-selector params, keyed by selector name
     dtw:
-      view: log_levels                 # levels | log_levels | transformed
+      view: levels                     # levels | log_levels | transformed
       scaling: znorm                   # znorm | none
       distance: franses_wiemann        # abs | squared | franses_wiemann
       fw_weights: {local: 1.0, global: 1.0}
-      nonpositive: diff_fallback       # skip | diff_fallback
+      fw_mode: growth                  # growth | diff (one feature type for every pair)
+      nonpositive: skip                # skip (fw_mode=growth: candidates with values <= 0 rank last)
       window: 12                       # int months, or null = unconstrained
       normalize: n_plus_m              # n_plus_m | path_length
       lookback_years: null             # null = whole training period
@@ -176,9 +177,11 @@ class Panel:
     val: tuple[pd.Period, pd.Period]
     test: tuple[pd.Period, pd.Period]
     dropped: pd.DataFrame       # mnemonic, reason
+    target_raw: pd.Series       # target with its tcode applied and nothing else: the scoring truth
     def train_only(self) -> "Panel": ...   # same object truncated at train end (used to build SelectionInput)
 ```
 - Log-levels rule: take the log only for series whose tcode is 4, 5 or 6 **and** whose values are all positive. Every other series keeps its raw level.
+- `target_raw` has no outlier removal and no filling. It is never given to a selector or a model; it is only the truth that forecasts are scored against (§3.7).
 
 ### 3.2 Selector contract
 
@@ -235,7 +238,8 @@ class BaseSelector(ABC):
   - `top_k`: `k=0` means the target alone; `k=all` means the whole ranking. Any `k` longer than the ranking is skipped with a warning.
   - `score_threshold`: keep the series whose score beats the value (needs `scores` and `higher_is_better`).
 - **`subset` and `derived` outputs make one run per seed, with no k sweep.** The config's `cutoff` section is ignored for them, and the run list says so. The `k` column in results stores the number of extra columns (`n_selected`).
-- **Comparing at equal size:** the report always places a `subset` or `derived` result next to the random-k band at the same size. For a `derived` result it also shows the `all` baseline, since factors summarise every series.
+- **Shared k=0:** k=0 (the target alone) is the same for every ranking, so it runs once per target as the `target_only` baseline. The planner adds it whenever a ranking selector sweeps `k=0`, and ranking selectors do not run k=0 themselves. The report uses it as the k=0 point of every ranking line and of the random-k band.
+- **Comparing at equal size:** when `random_k` is in the experiment (with `top_k`), the planner also runs it at the size of every `subset` and `derived` result. To learn those sizes, planning (including `--dry-run`) runs those selectors, or reads them from the cache. The report places each such result on the random-k band at its size. For a `derived` result it also shows the `all` baseline when `all` is in the experiment, since factors summarise every series.
 - **Internal tuning:** a module that needs its own validation (e.g. cross-validated LASSO) must carve it out of the training months it is given. It never sees the pipeline's val/test months.
 - **Registry:**
   ```python
@@ -247,7 +251,7 @@ class BaseSelector(ABC):
 ### 3.3 Baseline selectors
 | name | kind | notes |
 |---|---|---|
-| target_only | subset | `selected=[]` |
+| target_only | subset | `selected=[]`; also the shared k=0 run of every ranking (§3.2) |
 | all | subset | every candidate |
 | random_k | ranking | random permutation; one "selection seed" per draw (`n_draws`), each draw its own run, so the report can show a band |
 | same_group | subset | every candidate in the target's FRED-MD group |
@@ -265,16 +269,19 @@ class BaseSelector(ABC):
     - **Local features:** $\left[\frac{x_i-x_{i-1}}{x_{i-1}},\ \frac{x_{i+1}-x_i}{x_i}\right]$.
     - **Global features:** $\left[\frac{x_i-\bar x_{<i}}{\bar x_{<i}},\ \frac{x_i-\bar x_{>i}}{\bar x_{>i}}\right]$, where $\bar x_{<i}$ is the mean of the earlier points and $\bar x_{>i}$ the mean of the later points, both **within the training window**.
     - The first and last points have no complete features, so they are dropped.
-    - With `scaling: znorm`, values can be negative, so the growth-rate features are computed on the **unscaled** view. The run logs a warning, and the docs note that the paper's features are already scale-free.
-- **Non-positive guard (F24):** if a series has any value $\le 0$, `franses_wiemann` either:
-  - `skip`: scores it `+inf` (it ranks last and the reason goes in diagnostics), or
-  - `diff_fallback`: uses differences instead of growth rates and plain deviations instead of relative ones, computed on z-normalised values. The series is flagged in diagnostics.
+    - **`fw_mode` picks one feature type for every pair of a ranking**, because distances from different feature types are on different scales and must not be mixed in one ranking:
+      - `growth` (default; the paper): the growth-rate and relative-deviation features above. With `scaling: znorm`, values can be negative, so these features are computed on the **unscaled** view; the run logs a warning, since the paper's features are already scale-free. With `view: log_levels` they are growth rates of logs, which is not the paper's method; the run logs a warning and records it in diagnostics.
+      - `diff`: differences instead of growth rates and plain deviations instead of relative ones, computed on z-normalised values, for every pair.
+- **Non-positive guard (F24), `fw_mode: growth` only:** growth rates need positive values.
+  - A candidate with any value $\le 0$ follows `nonpositive: skip`: it is left out of `scores`, ranks last, and the reason goes in diagnostics. (`skip` is the only option. The former `diff_fallback` mixed feature types and now raises an error that points to `fw_mode: diff`.)
+  - A target with any value $\le 0$ is an error that tells the user to switch to `fw_mode: diff`.
 - **DP:** $\gamma(i,j)=d(i,j)+\min(\gamma(i-1,j-1),\gamma(i-1,j),\gamma(i,j-1))$, restricted to $|i-j|\le$ `window` (a Sakoe–Chiba band). `window: null` means no restriction.
   - `n_plus_m`: $\Gamma=\gamma(N,M)/(N+M)$.
   - `path_length`: $\gamma(N,M)$ divided by the number of steps on the optimal path.
 - **Speed:** a NumPy implementation with optional `numba` JIT. 127 candidates × about 540² cells should finish in under a minute on a laptop.
 - **Diagnostics:**
-  - For each candidate: distance, flags, and average signed lag along the path (positive means the candidate leads).
+  - For each candidate: distance, feature mode, flags, and average signed lag along the path (positive means the candidate leads).
+  - `feature_mode_counts`: how many compared pairs used each feature mode (always a single mode).
   - Optional warping-path plots for the top-n candidates, saved through `save_artifacts`.
 
 ### 3.5 Dataset build (F30–F32)
@@ -306,7 +313,8 @@ class BaseSelector(ABC):
 
 ### 3.7 Evaluation
 - **Forecasts:** the model prediction for every test month comes from `test_results/prediction.npy` (target column, horizon 1). It is aligned to dates through `meta.json`.
-- **Benchmarks** run on the same test months, using the target's transformed series:
+- **Truth = the published data.** `y_true` for the models, the benchmarks' truth and the DM test all come from `Panel.target_raw`, the target with its tcode applied and no outlier removal or filling. Model inputs stay cleaned, and so do the benchmarks' inputs and the AR fit. A test month with no published value is left out of every score, with a warning.
+- **Benchmarks** run on the same test months, using the target's cleaned transformed series as input:
   - `random_walk`: $\hat y_{t+1}=y_t$.
   - `mean`: the training-period mean.
   - `ar`: OLS AR(p) on the training period. $p$ is chosen by BIC up to 12, or fixed. Coefficients stay fixed, and each forecast uses the actual lags.
@@ -315,15 +323,16 @@ class BaseSelector(ABC):
   - MASE, scaled by the in-sample MAE of the one-step random walk on the training period.
   - `rel_rmse_ar` = RMSE ÷ AR's RMSE.
 - **DM test:** compares each run's squared errors with AR's at $h=1$, using the Harvey–Leybourne–Newbold correction. Reports the statistic and p-value.
-- **Sub-periods:** the same metrics on NBER recession months and on expansion months within the test period.
+- **Sub-periods:** the same metrics on NBER recession months and on expansion months within the test period. The number of months in each (`n_recession`, `n_expansion`) is reported next to them.
 
 ---
 
 ## 4. Run identity
 - **Run:** one combination of (target, selector, selection-seed if random, k, model, input_len, training seed).
-- **`run_id`:** `{target}__{selector}[-d{draw}]__k{k}__{model}__L{input_len}__s{seed}__{hash8}`. `hash8` is the first 8 hex characters of the SHA-256 of the fully resolved run config, data checksum included.
+- **`run_id`:** `{target}__{selector}[-d{draw}]__k{k}__{model}__L{input_len}__s{seed}__{hash8}`. `hash8` is the first 8 hex characters of the SHA-256 of the fully resolved run config, data checksum and the selector's source hash included. Editing a selector therefore gives its runs new ids, and they are re-run.
 - **Re-runs:** if `outputs/runs/<exp>/<run_id>/metrics.json` already exists, the run is skipped unless `--force` is passed.
-- **Selection cache key:** SHA-256 of (vintage checksum, target, candidate list, train_start, train_end, cleaning config, selector name, `cache_key_params()`, selection seed).
+- **Selection cache key:** SHA-256 of (vintage checksum, target, candidate list, train_start, train_end, cleaning config, selector name, `cache_key_params()`, selection seed, selector source hash).
+- **Selector source hash:** SHA-256 of the selector's source files: its module, or every `.py` file in its sub-package of `selection/` (e.g. all of `selection/dtw/`). `--force` recomputes selections and re-runs finished runs, which is needed only after editing code outside those files.
 
 ---
 
@@ -355,7 +364,7 @@ outputs/
 │       ├── dataset/{train,val,test}_data.npy, *_timestamps.npy, meta.json
 │       ├── basicts/                            # BasicTS logs, checkpoints, test_results/
 │       ├── predictions.csv                     # date, y_true, y_pred, is_recession
-│       ├── metrics.json                        # overall + recession + expansion + DM vs AR
+│       ├── metrics.json                        # overall + recession + expansion (+ month counts) + DM vs AR
 │       └── run_info.json                       # git commit, timestamps, durations, device, package versions
 ├── results/results.parquet                     # one row per run, all experiments (schema below)
 └── reports/<experiment>/
@@ -364,7 +373,7 @@ outputs/
     └── group_mix_<target>.png
 ```
 
-**`results.parquet` columns:** `experiment, run_id, target, selector, selection_kind, selector_params_json, draw, k, n_selected, role, model, model_params_json, input_len, horizon, seed, train_end, val_end, test_start, test_end, vintage_sha, git_commit, rmse, mae, mase, rel_rmse_ar, dm_stat, dm_pvalue, rmse_recession, rmse_expansion, n_test, best_epoch, train_seconds, created_at`.
+**`results.parquet` columns:** `experiment, run_id, target, selector, selection_kind, selector_params_json, draw, k, n_selected, role, model, model_params_json, input_len, horizon, seed, train_end, val_end, test_start, test_end, vintage_sha, git_commit, rmse, mae, mase, rel_rmse_ar, dm_stat, dm_pvalue, rmse_recession, rmse_expansion, n_recession, n_expansion, n_test, best_epoch, train_seconds, created_at`.
 
 ---
 

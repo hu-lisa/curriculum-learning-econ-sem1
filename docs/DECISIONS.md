@@ -1,9 +1,9 @@
 # Decision log
 
 One line per choice that `docs/SPEC.md` did not settle, and per place where BasicTS 1.1.0 behaved
-differently from what SPEC.md says. Format: **what**: why. `README.md` is unchanged. `SPEC.md` was
-changed only to fix one reference (it named the team README by an old name, `TEAM_README`; now `README.md`). Changes I would make to them
-are listed at the end. Proposals that were adopted are under "Adopted spec changes".
+differently from what SPEC.md says. Format: **what**: why. `README.md` is unchanged. `SPEC.md` (now
+v1.2) describes the adopted changes below, and its old name for the team README (`TEAM_README`)
+is fixed to `README.md`. Changes still proposed are listed at the end.
 
 ## BasicTS 1.1.0: verified behaviour and deviations
 
@@ -46,10 +46,10 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 - **Selectors declare `output_kind` and `default_params` as class attributes.** The run list needs the kind before any selector runs, and unknown YAML parameters fail loudly, like unknown keys.
 - **A `default_params` entry `n_draws` marks a stochastic selector.** It gets one draw per selection seed `0…n_draws-1`, each with its own runs and folder (`<name>-d<draw>`).
 - **k token in run ids:** `k<k>` for top-k, `kall` for all, `ksub` (subset), `kder` (derived), `kthr` (score threshold), `kmod` (module default). This keeps run ids short and makes the kind visible.
-- **The `hash8` config hash excludes the experiment name and file paths, but includes the vintage and metadata SHA-256.** Identical runs from two experiments get the same id, and moving the repo changes nothing.
+- **The `hash8` config hash excludes the experiment name and file paths, but includes the vintage and metadata SHA-256 and the selector's source hash.** Identical runs from two experiments get the same id, and moving the repo changes nothing.
 - **Run order:** target → selector → draw → k → model → input_len → seed.
 - **`--dry-run` works without the vintage file** (its SHA shows as `missing`), so a sweep can be planned on a fresh clone.
-- **`--force` also recomputes cached selections**, and artifacts are rewritten whenever the selection changes. Since the cache key includes the selector's source hash (below), `--force` is needed only after editing code outside the selector's own files. Test in `test_smoke_end_to_end.py`.
+- **`--force` also recomputes cached selections**, and artifacts are rewritten whenever the selection changes. Since the cache key and run ids include the selector's source hash (below), `--force` is needed only after editing code outside the selector's own files. Test in `test_smoke_end_to_end.py`.
 - **`horizons` must be `[1]`** (F49 is Later). Other values raise a clear error.
 
 **Selection**
@@ -62,7 +62,7 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 
 **DTW**
 - **Each pair is compared on the months where both series have values** (flagged `common_span` when that is shorter than the window). Only `VIXCLSx` is affected on the 2026-11 vintage.
-- **Skipped candidates (`nonpositive: skip`) are left out of `scores` and ranked last, alphabetically, with the reason in diagnostics.** SPEC says `+inf`, but the contract requires finite scores. The ranking is the same either way.
+- **Skipped candidates (`nonpositive: skip`) are left out of `scores` and ranked last, alphabetically, with the reason in diagnostics.** The contract requires finite scores, so `+inf` is not used. SPEC v1.2 now says the same.
 - **One feature type per ranking: `fw_mode: growth | diff` (default `growth`).** The old `nonpositive: diff_fallback` gave growth features to all-positive pairs and difference features to pairs with a value ≤ 0. Those distances are on different scales (on synthetic data: similar positive pair about 0.07, unrelated positive pair about 0.39, fallback pair about 1.5), so spreads and rates sank in the ranking however similar they were.
   - `growth` is the paper's method. A candidate with a value ≤ 0 follows `nonpositive`, whose only value is now `skip` (ranked last, reason in diagnostics). A target with a value ≤ 0 is an error that tells the user to switch to `fw_mode: diff`.
   - `diff` uses differences and plain deviations on z-normalised values for every pair, whatever `scaling` says (as SPEC's `diff_fallback` did).
@@ -95,23 +95,16 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 
 ## Adopted spec changes (2026-12-13)
 
-These were under "Proposed spec changes" and are now built.
+These were under "Proposed spec changes". They are now built and written into SPEC.md v1.2.
 
 - **Forecasts are scored against the published data.** `y_true` for the models, the benchmarks' truth and the DM test all come from the raw transformed target `Panel.target_raw`: tcode applied, no outlier removal, no filling. Model inputs stay cleaned as before, and so do the benchmarks' inputs and AR fit, so models and benchmarks see the same information. INDPRO 2020-04 is now scored at −0.142, not −0.040. A test month with no published value is left out of every score, with a warning, and `n_test` counts the months actually scored. `metrics.json` records the truth used. Test: `test_planted_outlier_in_test_months_is_scored_at_its_raw_value`.
 - **`n_recession` and `n_expansion` are in `metrics.json` and `results.parquet`** (two new columns after `rmse_expansion`). With test = 2015–2024 there are only 2 recession months (2020-03, 2020-04), so `rmse_recession` should be read with that count next to it.
 - **k=0 runs once per target, as `target_only`, and is shared by every ranking selector.** The planner adds it whenever a ranking selector sweeps k=0 (and does not duplicate it if `target_only` is listed). Ranking selectors no longer run k=0 themselves. The report uses it as the first point of every ranking line and of the random-k band. In the full sweep this replaces 110 k=0 runs (dtw 5, correlation 5, random_k 100) with 5. Tests: `test_k0_runs_once_per_target_for_all_ranking_selectors`, smoke test.
-- **The planner adds random-k runs at each subset's size.** This applies when `random_k` is in the experiment with a `top_k` cutoff. Sizes already in the sweep are not duplicated, and an empty subset uses the shared k=0. The runs use the same draws and seeds as the rest of `random_k`. To learn the sizes, planning, including `--dry-run`, builds each target's panel in memory and runs (or reads from the cache) the subset selectors; this fills the selection cache. With no vintage, a dry run cannot know the sizes, so it warns and leaves those runs out. Derived results get no extra sizes (not requested). Tests: `test_random_k_also_runs_at_each_subset_size`, kinds smoke test.
+- **The planner adds random-k runs at the size of every subset and derived result.** For a derived result the size is its number of new columns (e.g. 3 factors → random-k at k=3). This applies when `random_k` is in the experiment with a `top_k` cutoff. Sizes already in the sweep are not duplicated, and an empty subset uses the shared k=0. The runs use the same draws and seeds as the rest of `random_k`. To learn the sizes, planning, including `--dry-run`, builds each target's panel in memory and runs (or reads from the cache) the subset and derived selectors; this fills the selection cache. With no vintage, a dry run cannot know the sizes, so it warns and leaves those runs out. Tests: `test_random_k_also_runs_at_each_subset_and_derived_size`, kinds smoke test.
 - **The selection cache key includes a hash of the selector's source files**: its module, or every `.py` file in its sub-package of `selection/` (e.g. all of `selection/dtw/`). Editing a selector therefore invalidates its cached selections. The hash is also written to `diagnostics.json`. Tests: `test_cache_key_changes_when_selector_code_changes`, `test_selector_source_files_cover_a_selector_package`.
+- **The same source hash is part of every run's `hash8`.** Editing a selector gives its runs new ids, so they are re-run instead of reused, with no `--force`. Other selectors' runs keep their ids. Rows under the old ids stay in `results.parquet`, but the report uses only the run ids in the experiment's current `run_list.csv`, so old and new results are never averaged together. Test: `test_editing_a_selector_gives_its_runs_new_ids`.
 
 ## Proposed spec changes
 
-- **Write the adopted changes into SPEC.md.** SPEC still describes the old behaviour in four places:
-  - `nonpositive: diff_fallback` and `view: log_levels` in §2.3 and §3.4 (now `fw_mode`, `view: levels`, `nonpositive: skip`);
-  - the results columns in §5 (now with `n_recession`, `n_expansion`);
-  - `Panel` in §3.1 (now with `target_raw`);
-  - the run list in §3.2 and §4 (shared k=0, random-k at subset sizes, the source hash in the cache key).
 - **A longer test window for recession claims.** Two recession months cannot support a claim either way.
-- **Random-k at derived sizes.** SPEC §3.2 also promises an equal-size random-k band for derived results. Only subset sizes are added today.
-- **`+inf` for skipped DTW candidates conflicts with "scores are finite".** Proposal: say skipped candidates are left out of `scores` and ranked last (what is built).
 - **`require_full_test` judges availability in validation and test months.** That is information from after `train_end` used to choose the pool. The effect is mild, but it is outside "cleaning statistics are fitted on training months". Proposal: decide the pool on training months, and fill or forecast through later gaps.
-- **Run ids and selector code.** An edited selector's selection is now recomputed, but its finished runs keep their run ids, so they are skipped and keep their old results unless `--force` is passed. Proposal: include the selector's source hash in `hash8`, so editing a selector automatically gives new runs.

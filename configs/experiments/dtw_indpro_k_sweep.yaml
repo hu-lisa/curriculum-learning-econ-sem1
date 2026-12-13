@@ -1,0 +1,50 @@
+# Main DTW experiment: how many DTW-closest series help forecast INDPRO, vs random-k and baselines?
+name: dtw_indpro_k_sweep
+data:
+  vintage: data/raw/fred-md-2026-11.csv
+  targets: [INDPRO]
+  candidates: {rule: all}
+  start: 1960-01
+  end: 2024-12
+  train_end: 2004-12
+  val_end: 2014-12
+  split_ratios: null
+cleaning:
+  outliers: iqr10
+  missing: ffill
+  max_missing_train: 0.10
+  require_full_test: true
+selection:
+  selector: [dtw, random_k, correlation, same_group]
+  params:
+    dtw:
+      view: log_levels
+      scaling: znorm
+      distance: franses_wiemann
+      fw_weights: {local: 1.0, global: 1.0}
+      nonpositive: diff_fallback
+      window: 12
+      normalize: n_plus_m
+      lookback_years: null
+      save_paths_top_n: 5
+    random_k: {n_draws: 20}
+    correlation: {view: transformed, absolute: true}
+  cutoff: {type: top_k, k: [0, 5, 10, 20, 40, 80, all]}
+dataset:
+  role: pooled
+  input_len: 12
+  horizons: [1]
+model:
+  name: DLinear
+  params: {}
+training:
+  epochs: 300
+  patience: 30
+  batch_size: 64
+  lr: 0.001
+  device: auto
+evaluation:
+  benchmarks: [random_walk, mean, ar]
+  ar_order: bic
+  subperiods: nber
+seeds: [0, 1, 2, 3, 4]

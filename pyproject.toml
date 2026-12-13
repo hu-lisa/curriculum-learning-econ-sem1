@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fredpipe"
+version = "0.1.0"
+description = "Shared pipeline for testing which FRED-MD series to train a forecasting model with."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "basicts==1.1.0",
+    "torch",
+    "numpy",
+    "pandas>=2.0",
+    "pyyaml",
+    "pyarrow",
+    "scipy",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+fast = ["numba"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.format]
+# Code blocks in the Markdown docs are illustrative; SPEC.md is not ours to reformat.
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+
+[tool.ruff.lint.pycodestyle]
+# the formatter wraps code at 100; long strings and docstrings may run to 110
+max-line-length = 110
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

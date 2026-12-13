@@ -30,6 +30,10 @@ where = ["src"]
 line-length = 100
 target-version = "py310"
 
+[tool.ruff.format]
+# Code blocks in the Markdown docs are illustrative; SPEC.md is not ours to reformat.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]
 

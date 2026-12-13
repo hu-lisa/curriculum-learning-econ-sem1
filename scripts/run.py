@@ -24,7 +24,9 @@ def main(argv: list[str] | None = None) -> int:
         "--only-prepare", action="store_true", help="stop after data prep and benchmarks"
     )
     ap.add_argument(
-        "--force", action="store_true", help="re-run runs that already have metrics.json"
+        "--force",
+        action="store_true",
+        help="re-run runs that already have metrics.json and recompute cached selections",
     )
     ap.add_argument("--outputs", default="outputs", help="outputs root (default: outputs)")
     args = ap.parse_args(argv)

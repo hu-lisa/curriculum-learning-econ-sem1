@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import shutil
 import warnings
 from pathlib import Path
 
@@ -101,9 +102,18 @@ class SelectionOutcome:
 
 
 def run_selection(
-    cfg: ExperimentConfig, run: RunSpec, ctx: TargetContext, cache: SelectionCache, sel_dir: Path
+    cfg: ExperimentConfig,
+    run: RunSpec,
+    ctx: TargetContext,
+    cache: SelectionCache,
+    sel_dir: Path,
+    refresh: bool = False,
 ) -> SelectionOutcome:
-    """Run (or load from cache) one selector for one target and draw; write selection/<...>/."""
+    """Run (or load from cache) one selector for one target and draw; write selection/<...>/.
+
+    ``refresh=True`` (``--force``) ignores a cached result, recomputes it and overwrites the cache:
+    the cache key does not include the selector's code, so an edited selector needs this.
+    """
     panel = ctx.panel
     selector = get_selector(run.selector)(**run.selector_params)
     inp = make_selection_input(panel, seed=run.selection_seed)
@@ -114,7 +124,7 @@ def run_selection(
         selector=selector,
         selection_seed=run.selection_seed,
     )
-    hit = cache.load(key, selector.output_kind)
+    hit = None if refresh else cache.load(key, selector.output_kind)
     if hit is not None:
         result, fitted = hit
         if fitted is not None:
@@ -133,14 +143,25 @@ def run_selection(
             selector,
             meta={"target": run.target, "selector": run.selector, "draw": run.draw},
         )
-    _write_selection_dir(cfg, run, panel, inp, result, selector, key, sel_dir)
+    _write_selection_dir(cfg, run, panel, inp, result, selector, key, sel_dir, fresh=not from_cache)
     return SelectionOutcome(result=result, selector=selector, inp=inp, from_cache=from_cache)
 
 
 def _write_selection_dir(
-    cfg, run, panel: Panel, inp, result: SelectionResult, selector, key: str, sel_dir: Path
+    cfg,
+    run,
+    panel: Panel,
+    inp,
+    result: SelectionResult,
+    selector,
+    key: str,
+    sel_dir: Path,
+    fresh: bool,
 ) -> None:
     sel_dir.mkdir(parents=True, exist_ok=True)
+    old_key = None
+    if (sel_dir / "diagnostics.json").exists():
+        old_key = json.loads((sel_dir / "diagnostics.json").read_text()).get("cache_key")
     meta = panel.metadata
     rows = []
     for i, m in enumerate(result.selected, start=1):
@@ -191,8 +212,10 @@ def _write_selection_dir(
         gr = group_report(result, meta, panel.target, inp.candidates, ks=ks)
         if gr is not None:
             gr.to_csv(sel_dir / "group_report.csv", index=False)
+    # Artifacts are (re)written when the selection was recomputed or differs from the one on disk.
     art = sel_dir / "artifacts"
-    if not art.exists():
+    if fresh or old_key != key or not art.exists():
+        shutil.rmtree(art, ignore_errors=True)
         art.mkdir()
         selector.save_artifacts(inp, result, art)
 
@@ -226,7 +249,7 @@ def execute(plan, summary, *, outputs_root: Path, only_prepare: bool, force: boo
         skey = (run.target, run.selection_label)
         if skey not in outcomes:
             sel_dir = exp_dir / "selection" / run.target / run.selection_label
-            outcomes[skey] = run_selection(cfg, run, ctx, cache, sel_dir)
+            outcomes[skey] = run_selection(cfg, run, ctx, cache, sel_dir, refresh=force)
         out = outcomes[skey]
         run_dir = exp_dir / run.run_id
         if (run_dir / "metrics.json").exists() and not force:

@@ -89,7 +89,8 @@ def run_experiment(
         config_path: experiment YAML (merged over configs/defaults.yaml).
         dry_run: only print and return the run list.
         only_prepare: stop after data preparation and benchmarks.
-        force: re-run runs that already have metrics.json.
+        force: re-run runs that already have metrics.json and recompute selections instead of
+            reading them from the selection cache.
         outputs_root: root of the outputs/ tree (SPEC.md §5).
         config_overrides: an already-loaded config to use instead of reading ``config_path``.
     """

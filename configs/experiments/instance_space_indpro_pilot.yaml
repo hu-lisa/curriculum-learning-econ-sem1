@@ -1,0 +1,10 @@
+name: instance_space_indpro_pilot
+data:
+  targets: [INDPRO]
+selection:
+  selector: [instance_near, instance_coverage, random_k, correlation]
+  cutoff:
+    type: top_k
+    k: [0, 5]
+dataset:
+  role: pooled

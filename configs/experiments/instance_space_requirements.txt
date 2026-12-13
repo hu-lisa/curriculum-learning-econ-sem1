@@ -1,0 +1,4 @@
+# Add to the existing environment under a constraint file of its current packages.
+# Versions used by the isolated helper tests: statsmodels 0.14.6, scikit-learn 1.8.0.
+statsmodels>=0.14.6,<0.15
+scikit-learn>=1.5,<1.9

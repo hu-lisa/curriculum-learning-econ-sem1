@@ -1,9 +1,58 @@
 # INDPRO instance-space pilot
 
-Selection-only preflight and the shared dry run passed. The scientific sweep is pending review.
-The pilot asks whether auxiliary series chosen for similarity to INDPRO or for coverage of different
-statistical patterns improve one-month-ahead INDPRO forecasts. The controls are target-only,
-absolute correlation, and 20 random sets, with the same five training seeds per membership.
+This pilot adds two ways to pick which economic series to include when training a model to
+forecast U.S. industrial production (INDPRO) one month ahead. The experiment asks whether training with
+series that **behave like INDPRO** helps more than training with series that **behave differently
+from one another**. Both methods plug into the team's existing `fredpipe` pipeline.
+
+**Status.** The selection-only check and dry run passed. The 120-fit forecasting experiment
+is awaiting review. The map shows how series behave in the training data. Forecasting value
+will be assessed in the pilot.
+
+## How the method works
+
+1. **Use the same training months for every series.** Start with the team's cleaned and
+   transformed data. Find the longest uninterrupted stretch of training months with usable
+   values for INDPRO and every eligible series. For this pilot that was January 1960 through
+   December 2004.
+2. **Describe how each series behaves.** Measure how concentrated its fluctuations are at
+   different frequencies, how strong its trend and yearly seasonal pattern are, and how closely
+   its values relate to those one month and one year earlier.
+3. **Put each series on a map.** Standardize the five measurements so each starts on a
+   comparable scale. Use principal component analysis (PCA) to turn the five measurements
+   into two coordinates. The two axes captured 92% of feature variation in this pilot.
+4. **Pick five series using each rule.**
+
+| Selector | How it picks series |
+|---|---|
+| `instance_near` | Take the five closest to INDPRO on the map. |
+| `instance_coverage` | Start with INDPRO. At each step, add the series whose closest point in the current set is farthest away. This spreads the five selections across the map. |
+
+Compare both selections with INDPRO alone, the five series with the strongest absolute
+correlation to INDPRO, and 20 random groups of five. Each group uses the same five model
+training seeds. The extra series help train a shared model. At forecast time the model uses
+INDPRO's own history.
+
+## What makes the selection reproducible
+
+- **Training-only calculations.** The pipeline cuts off the data before feature extraction,
+  scaling, PCA, and ranking. Replacing later rows in tests yielded identical rankings.
+  The shared candidate filter checks later data availability. Turning it off for this pilot
+  produced the same candidate list and training data.
+- **Deterministic rankings.** Both selectors use the same map, break exact distance ties
+  alphabetically by series ID, and return complete rankings. The runner takes the requested
+  number of series from the top of each ranking.
+- **Visible failure cases.** The selector reports an error if the common training span is
+  shorter than 120 months, an input series has zero variance, or there are too few independent
+  features to build the map. Feature flags and the PCA audit make numerical issues traceable.
+- **Reviewable outputs.** The preflight saves the feature table, map, complete rankings,
+  baseline memberships, and resolved configuration. Tests cover the selector contract,
+  repeatability, cache restore, and the shared dataset builder.
+
+For the exact estimators, see [Frozen selection recipe](#frozen-selection-recipe). For the
+selected series and verification results, see [What the preflight found](#what-the-preflight-found)
+and [Reproduce and verify](#reproduce-and-verify). Follow-up ideas are in
+[Reporting plan and open questions](#reporting-plan-and-open-questions).
 
 ## Frozen selection recipe
 
@@ -36,8 +85,8 @@ pilot uses annual-lag ACF in addition to lag-one ACF. [Paper](https://robjhyndma
 
 ## What the preflight found
 
-The common block covers 1960-01 through 2004-12 (540 months); it contains INDPRO and 121
-eligible candidates. Four candidates exceeded the training missingness threshold.
+The common block covers 540 months from 1960-01 through 2004-12 and contains INDPRO and
+121 eligible candidates. Four candidates exceeded the training missingness threshold.
 The audit reran shared panel construction with later availability filtering disabled and found
 identical ordered candidates and training values. The configured pilot retains the shared filter.
 All five feature columns were retained, and no small-denominator flags were recorded.

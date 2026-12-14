@@ -207,13 +207,15 @@ def test_random_k_at_the_whole_pool_size_is_k_all_not_a_duplicate():
     e = _exp()
     e["selection"]["selector"] = ["random_k", "toy_rank", "all"]
     e["selection"]["params"] = {"random_k": {"n_draws": 1}}
-    t = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64,
-                              selection_sizes={"INDPRO": [2, "all"]}))
+    t = run_table(
+        expand_runs(config_from_dict(e), "a" * 64, "b" * 64, selection_sizes={"INDPRO": [2, "all"]})
+    )
     rk = t[(t.selector == "random_k") & (t.seed == 0)]
     assert list(rk["k"]) == [2, "all"]  # "all" swept already: no duplicate
     e["selection"]["cutoff"]["k"] = [0, 1]
-    t = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64,
-                              selection_sizes={"INDPRO": [2, "all"]}))
+    t = run_table(
+        expand_runs(config_from_dict(e), "a" * 64, "b" * 64, selection_sizes={"INDPRO": [2, "all"]})
+    )
     rk = t[(t.selector == "random_k") & (t.seed == 0)]
     assert list(rk["k"]) == [1, 2, "all"]  # not swept: added at the subset size
     assert (rk[rk["k"].astype(str) == "all"]["note"] == "random-k at a subset/derived size").all()
@@ -245,3 +247,22 @@ def test_shipped_experiment_yamls_load(name):
     cfg = load_config(path)
     assert cfg.name == name
     assert yaml.safe_load(path.read_text())["name"] == name
+
+
+def test_stop_metric_default_validation_and_run_identity():
+    """training.stop_metric: mae (default) | mse. The default stays out of the run identity, so
+    configs written before the setting keep their run ids; mse gives new ids."""
+    from fredpipe.build.basicts_config import target_metric_name
+
+    cfg = config_from_dict(_exp())
+    assert cfg.training.stop_metric == "mae" and target_metric_name("mae") == "MAE_target"
+    run = expand_runs(cfg, "a" * 64, "b" * 64)[0]
+    assert "stop_metric" not in run.resolved["training"]
+    e = _exp(training={"stop_metric": "mse"})
+    cfg_mse = config_from_dict(e)
+    assert cfg_mse.training.stop_metric == "mse" and target_metric_name("mse") == "MSE_target"
+    run_mse = expand_runs(cfg_mse, "a" * 64, "b" * 64)[0]
+    assert run_mse.resolved["training"]["stop_metric"] == "mse"
+    assert run_mse.run_id != run.run_id
+    with pytest.raises(ConfigError, match="stop_metric must be mae or mse"):
+        config_from_dict(_exp(training={"stop_metric": "rmse"}))

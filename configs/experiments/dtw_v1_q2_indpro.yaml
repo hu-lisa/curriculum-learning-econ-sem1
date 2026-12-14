@@ -50,6 +50,7 @@ training:
   weight_decay: 0.0005                     # G8
   loss: mse                                # G9
   device: auto
+  stop_metric: mse                         # G10 clarified 2026-12-14 (DECISIONS.md): best epoch by val MSE on INDPRO
 evaluation:
   benchmarks: [random_walk, mean, ar]      # H2-H3
   ar_order: bic                            # H2-H3

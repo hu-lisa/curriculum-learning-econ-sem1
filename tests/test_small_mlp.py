@@ -76,7 +76,13 @@ def test_three_epoch_training_run_through_the_pipeline(tmp_path, synth_vintage):
     cfg["data"]["vintage"] = str(synth_vintage)
     cfg["selection"] = {"selector": ["correlation"], "cutoff": {"type": "top_k", "k": [0, 5]}}
     cfg["model"] = {"name": "SmallMLP"}
-    cfg["training"] = {"epochs": 3, "patience": 2, "device": "cpu", "loss": "mse"}
+    cfg["training"] = {
+        "epochs": 3,
+        "patience": 2,
+        "device": "cpu",
+        "loss": "mse",
+        "stop_metric": "mse",
+    }
     yml = tmp_path / "smallmlp.yaml"
     yml.write_text(yaml.safe_dump(cfg))
     out = tmp_path / "outputs"
@@ -84,10 +90,10 @@ def test_three_epoch_training_run_through_the_pipeline(tmp_path, synth_vintage):
     assert len(summary.completed) == 2  # shared k=0 (target_only) and correlation k=5
     res = read_results(out / "results" / "results.parquet", "smallmlp_smoke")
     assert set(res["model"]) == {"SmallMLP"} and res["rmse"].notna().all()
-    assert (res["best_epoch"] <= 3).all()
+    assert res["best_epoch"].between(1, 3).all()  # found via the MSE_target checkpoint
     for run_id in res["run_id"]:
         ckpts = list((out / "runs" / "smallmlp_smoke" / run_id / "basicts").rglob("*.pt"))
-        best = [c for c in ckpts if c.name == "SmallMLP_best_val_MAE_target.pt"]
+        best = [c for c in ckpts if c.name == "SmallMLP_best_val_MSE_target.pt"]
         assert len(best) == 1
         state = torch.load(best[0], map_location="cpu", weights_only=False)["model_state_dict"]
         assert sum(v.numel() for v in state.values()) == 449  # same size at k=0 and k=5

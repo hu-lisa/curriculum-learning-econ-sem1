@@ -196,7 +196,7 @@ def test_correlation_matrix_is_one_minus_abs_pearson(small_input):
 def test_run_q1_end_to_end_on_synthetic_vintage(tmp_path, synth_vintage, monkeypatch):
     from fredpipe.analysis.q1 import SUMMARY_NAME, run_q1
 
-    cfg = yaml.safe_load((REPO / "configs/experiments/main_v1_q2_indpro.yaml").read_text())
+    cfg = yaml.safe_load((REPO / "configs/experiments/dtw_v1_q2_indpro.yaml").read_text())
     cfg["data"].update(vintage=str(synth_vintage), train_end="1979-12", val_end="1989-12")
     cfg["data"]["metadata"] = str(REPO / "data/metadata/fredmd_series.csv")
     exp = tmp_path / "q1.yaml"

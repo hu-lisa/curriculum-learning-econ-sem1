@@ -30,7 +30,7 @@
 │   └── experiments/
 │       ├── smoke_test.yaml       # tiny, CPU, ~2 minutes: 1 target, 3 selectors, k∈{0,5}, 1 seed, 3 epochs
 │       ├── dtw_indpro_k_sweep.yaml
-│       └── main_v1_q2_indpro.yaml  # DTW experiment v1, Q2 (docs/experiments/dtw-v1.md; test-checked)
+│       └── dtw_v1_q2_indpro.yaml  # DTW experiment v1, Q2 (docs/experiments/dtw-v1.md; test-checked)
 ├── data/
 │   ├── raw/                      # FRED-MD vintage CSVs, e.g. fred-md-2025-11.csv (not committed)
 │   │   └── README.md             # where to download, naming rule
@@ -171,6 +171,7 @@ training:
   batch_size: 64
   lr: 0.001
   device: auto                         # auto | cpu | cuda:0
+  stop_metric: mae                     # mae | mse: early stopping and best checkpoint on val MAE/MSE of the target
 evaluation:
   benchmarks: [random_walk, mean, ar]
   ar_order: bic                        # bic (max 12) | int
@@ -326,7 +327,7 @@ class BaseSelector(ABC):
   - `seed` comes from the run.
   - `save_results=True`.
   - `callbacks=[EarlyStopping(patience)]`.
-- **Metrics:** `("MAE_target", fn)` and `("RMSE_target", fn)`, where `fn` slices `[..., 0:1]`, plus the default all-channel MAE for reference. `target_metric = "MAE_target"`, so early stopping and the best checkpoint look at the target only.
+- **Metrics:** `("MAE_target", fn)`, `("MSE_target", fn)` and `("RMSE_target", fn)`, where `fn` slices `[..., 0:1]`, plus the default all-channel MAE for reference. `target_metric` is `"MAE_target"` or `"MSE_target"`, from `training.stop_metric: mae | mse` (default `mae`), so early stopping and the best checkpoint (`<Model>_best_val_<target_metric>.pt`) look at the target only. The validation meter weights batches by their number of values, so `val/MSE_target` is the true validation MSE.
 - **Loss:**
   - `pooled`: all-channel MAE (or MSE; this is a setting).
   - `covariates`: target-column loss.

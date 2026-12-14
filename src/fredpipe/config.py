@@ -157,6 +157,7 @@ class TrainingConfig:
     weight_decay: float = 5e-4
     loss: str = "mae"
     device: str = "auto"
+    stop_metric: str = "mae"  # early stopping / best checkpoint: val MAE or MSE on the target
 
 
 @dataclass(frozen=True)
@@ -449,11 +450,14 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         weight_decay=float(t["weight_decay"]),
         loss=str(t["loss"]),
         device=str(t["device"]),
+        stop_metric=str(t["stop_metric"]),
     )
     if training.epochs < 1 or training.patience < 1 or training.batch_size < 1:
         raise ConfigError("training.epochs, patience and batch_size must be >= 1")
     if training.loss not in ("mae", "mse"):
         raise ConfigError("training.loss must be mae or mse")
+    if training.stop_metric not in ("mae", "mse"):
+        raise ConfigError("training.stop_metric must be mae or mse")
     if not (training.device in ("auto", "cpu") or re.match(r"^cuda:\d+$", training.device)):
         raise ConfigError("training.device must be auto, cpu or cuda:<n>")
 
@@ -600,6 +604,15 @@ def _k_token(kind: str, cutoff: CutoffConfig, k: int | str | None) -> str:
     return f"k{k}"
 
 
+def _training_identity(training: TrainingConfig) -> dict[str, Any]:
+    """Training settings in the run identity. ``stop_metric`` enters only when it is not the
+    default ``mae``, so configs written before the setting existed keep their run ids."""
+    d = dataclasses.asdict(training)
+    if d["stop_metric"] == "mae":
+        del d["stop_metric"]
+    return d
+
+
 def resolved_run_config(
     cfg: ExperimentConfig,
     *,
@@ -659,7 +672,7 @@ def resolved_run_config(
             "name": model,
             "params": effective_model_params(model, cfg.model.params, input_len),
         },
-        "training": dataclasses.asdict(cfg.training),
+        "training": _training_identity(cfg.training),
         "evaluation": dataclasses.asdict(cfg.evaluation),
         "seed": seed,
     }

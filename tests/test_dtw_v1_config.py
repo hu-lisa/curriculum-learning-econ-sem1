@@ -16,7 +16,7 @@ import pytest
 from fredpipe.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "configs" / "experiments" / "main_v1_q2_indpro.yaml"
+CONFIG = ROOT / "configs" / "experiments" / "dtw_v1_q2_indpro.yaml"
 DESIGN = ROOT / "docs" / "experiments" / "dtw-v1.md"
 DESIGN_SHA256 = "a470406cb1eb8ffdcc346bc07f86be3d1671f7b7e99727aa11720f44dff8ce6c"
 
@@ -63,6 +63,7 @@ DESIGN_TABLE = [
     ("G7", "training.lr", 1e-3),
     ("G8", "training.weight_decay", 5e-4),
     ("G9", "training.loss", "mse"),
+    ("G10", "training.stop_metric", "mse"),
     ("H2-H3", "evaluation.benchmarks", ["random_walk", "mean", "ar"]),
     ("H2-H3", "evaluation.ar_order", "bic"),
     ("H4", "evaluation.subperiods", "nber"),

@@ -64,12 +64,13 @@ model:
 
 training:
   epochs: 300                            # maximum number of epochs
-  patience: 30                           # early stopping patience on val/MAE_target (epochs)
+  patience: 30                           # early stopping patience on the stop metric (epochs)
   batch_size: 64                         # training and validation batch size
   lr: 0.001                              # Adam learning rate
   weight_decay: 0.0005                   # Adam weight decay (BasicTS default)
   loss: mae                              # pooled-role loss over all channels: mae | mse (covariates use the target-column version)
   device: auto                           # auto (CUDA if available, else CPU) | cpu | cuda:0
+  stop_metric: mae                       # early stopping + best checkpoint: mae (val/MAE_target) | mse (val/MSE_target)
 
 evaluation:
   benchmarks: [random_walk, mean, ar]    # benchmark forecasts scored on the same test months

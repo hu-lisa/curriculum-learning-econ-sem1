@@ -357,7 +357,7 @@ def run_q2(experiment: str, outputs_root: str | Path = "outputs", out_dir=None) 
     """Run the Q2 analysis for ``experiment``; writes into ``out_dir`` and returns the summary."""
     root = Path(outputs_root)
     exp_dir = root / "runs" / experiment
-    out = Path(out_dir) if out_dir else root / "analysis" / "q2" / experiment
+    out = Path(out_dir) if out_dir else root / "analysis" / "dtw" / "q2" / experiment
     out.mkdir(parents=True, exist_ok=True)
     runs, preds, missing = load_runs(exp_dir)
     if runs.empty:

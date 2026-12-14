@@ -197,10 +197,14 @@ def run_view_comparison(
     """Compare experiments ``v1`` (DTW on levels) and ``v1t`` (DTW on the transformed view).
 
     ``v1``/``v1t`` name folders under ``<outputs>/runs``; their Q2 folders default to
-    ``<outputs>/analysis/q2/<name>``.
+    ``<outputs>/analysis/dtw/q2/<name>``.
     """
     root = Path(outputs_root)
-    out = Path(out_dir) if out_dir else root / "analysis" / "view_comparison" / "dtw_v1_vs_v1t"
+    out = (
+        Path(out_dir)
+        if out_dir
+        else root / "analysis" / "dtw" / "view_comparison" / "dtw_v1_vs_v1t"
+    )
     out.mkdir(parents=True, exist_ok=True)
     r1, rt = root / "runs" / v1, root / "runs" / v1t
     t1, tt = _target_dir(r1), _target_dir(rt)
@@ -220,8 +224,8 @@ def run_view_comparison(
     sbs = side_by_side(frames)
     sbs.to_csv(out / "neighbours_side_by_side.csv", index=False)
 
-    by1, s1 = read_q2(Path(v1_q2) if v1_q2 else root / "analysis" / "q2" / v1)
-    byt, st = read_q2(Path(v1t_q2) if v1t_q2 else root / "analysis" / "q2" / v1t)
+    by1, s1 = read_q2(Path(v1_q2) if v1_q2 else root / "analysis" / "dtw" / "q2" / v1)
+    byt, st = read_q2(Path(v1t_q2) if v1t_q2 else root / "analysis" / "dtw" / "q2" / v1t)
     cc = cutoff_comparison({v1: s1, v1t: st})
     cc.to_csv(out / "cutoff_comparison.csv", index=False)
     cv = {p: curves(by1, byt, p) for p in ("overall", "covid_excluded")}

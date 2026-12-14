@@ -393,13 +393,13 @@ outputs/
 │       ├── metrics.json                        # overall + recession + expansion (+ month counts) + DM vs AR
 │       └── run_info.json                       # git commit, timestamps, durations, device, package versions
 ├── results/results.parquet                     # one row per run, all experiments (schema below)
-├── analysis/q1/<experiment>/                   # DTW experiment Q1 (training months only)
+├── analysis/dtw/q1/<experiment>/               # DTW experiment Q1 (training months only)
 │   ├── dtw_matrix.csv, dtw_lag_matrix.csv, corr_matrix.csv
 │   ├── alignment_stats.csv                     # measure, labels, statistic, k, group, observed, perm_mean, perm_sd, p_value, ...
 │   ├── nn_group_{counts,shares}[_corr].csv, cross_group_pairs[_corr].csv, indicator_overlap.csv
 │   ├── dtw_matrix_heatmap.png, enrichment_by_group.png, q1_manifest.json
 │   └── dtw_q1_summary.md
-├── analysis/q2/<experiment>/                   # DTW experiment Q2 (reads run_list.csv + predictions.csv)
+├── analysis/dtw/q2/<experiment>/               # DTW experiment Q2 (reads run_list.csv + predictions.csv)
 │   ├── by_selector_k.csv, dm_tests.csv, cutoff_summary.json, rmse_vs_k.png
 │   └── dtw_q2_summary.md
 └── reports/<experiment>/
@@ -413,7 +413,7 @@ outputs/
 **Experiment analyses** (`fredpipe.analysis`, no training; design `docs/experiments/dtw-v1.md`):
 - **Q1** (`scripts/q1_group_alignment.py <experiment.yaml>`): builds the panel once from the YAML's data and cleaning (first target), cuts it to training months with `make_selection_input`, and makes every surviving series the target in turn. The `dtw` selector, with the YAML's `dtw` params, gives the DTW matrix; the `correlation` selector on the transformed view gives `1 − |ρ|`. The matrix must be symmetric within 1e-9 relative (else an error); the two directions are averaged. Labels: FRED-MD group, and trend type from tcode (1 levels; 2, 5 first difference; 3, 6 second difference; 4, 7 other). Statistics per matrix × labels: own-group share among the k nearest (overall and per label), within/between mean distance ratio, nearest-neighbour agreement, each with a label-permutation test (group sizes kept, fixed seed, one-sided p = (1 + #extreme)/(n + 1)). Also the nearest-neighbour group table, cross-group nearest pairs with DTW's average lag, and indicator roles from `data/metadata/indicator_roles.csv`.
 - **Q2** (`scripts/q2_cutoff_analysis.py <experiment_name>`): reads only the runs in `run_list.csv` and their `predictions.csv`. Per (selector, k, draw): the seed-averaged forecast, and RMSE mean, sd and se over seeds, plus RMSE relative to AR, for overall, NBER recession, expansion and COVID-excluded (2020-03..2021-06 dropped). F4 cutoff for `dtw` (k=0 = `target_only`): best_k, cutoff_1se, detrimental_from (DM-HLN one-sided, Holm), dtw_stops_beating_random (random-k 10th percentile of draw means). DM families, each Holm-corrected within family and period: dtw vs target_only, dtw vs random-k, best_k vs larger k.
-- **v1 vs v1t** (`scripts/dtw_view_comparison.py --v1 <name> --v1t <name>`, design `docs/experiments/dtw-v1t.md`; exploratory, no new tests): reads only existing outputs, namely each experiment's `selection/<target>/{dtw,correlation}/selection.csv`, `run_list.csv` and the Q2 folder `analysis/q2/<name>/` (or `--v1-q2` / `--v1t-q2`). Writes to `analysis/view_comparison/dtw_v1_vs_v1t/`: `ranking_overlap.csv` (per dtw k in the run list, excluding 0 and all, the top-k overlap count and Jaccard for DTW-levels vs DTW-transformed, DTW-levels vs correlation, DTW-transformed vs correlation, plus each pair's Spearman correlation over the full rankings), `neighbours_side_by_side.csv` (top 40 of each ranking with group names), `rmse_vs_k_v1_vs_v1t.png`, `cutoff_comparison.csv` (F4 per experiment, overall and COVID-excluded) and the markdown summary dtw_view_comparison_summary.
+- **v1 vs v1t** (`scripts/dtw_view_comparison.py --v1 <name> --v1t <name>`, design `docs/experiments/dtw-v1t.md`; exploratory, no new tests): reads only existing outputs, namely each experiment's `selection/<target>/{dtw,correlation}/selection.csv`, `run_list.csv` and the Q2 folder `analysis/dtw/q2/<name>/` (or `--v1-q2` / `--v1t-q2`). Writes to `analysis/dtw/view_comparison/dtw_v1_vs_v1t/`: `ranking_overlap.csv` (per dtw k in the run list, excluding 0 and all, the top-k overlap count and Jaccard for DTW-levels vs DTW-transformed, DTW-levels vs correlation, DTW-transformed vs correlation, plus each pair's Spearman correlation over the full rankings), `neighbours_side_by_side.csv` (top 40 of each ranking with group names), `rmse_vs_k_v1_vs_v1t.png`, `cutoff_comparison.csv` (F4 per experiment, overall and COVID-excluded) and the markdown summary dtw_view_comparison_summary.
 - Markdown files written for one experiment carry its name (dtw_q1_summary, dtw_q2_summary, dtw_view_comparison_summary).
 
 ---

@@ -6,7 +6,7 @@ dtw_q2_summary.md. No training. Run it after the sweep has finished.
 
 Usage:
     python scripts/q2_cutoff_analysis.py <experiment_name> [--outputs outputs]
-        [--out outputs/analysis/q2/<name>]
+        [--out outputs/analysis/dtw/q2/<name>]
 """
 
 from __future__ import annotations
@@ -27,11 +27,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("experiment", help="experiment name (the YAML's `name`)")
     ap.add_argument("--outputs", default="outputs", help="outputs root (default: outputs)")
     ap.add_argument(
-        "--out", default=None, help="output folder (default <outputs>/analysis/q2/<name>)"
+        "--out", default=None, help="output folder (default <outputs>/analysis/dtw/q2/<name>)"
     )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    out = Path(args.out or Path(args.outputs) / "analysis" / "q2" / args.experiment)
+    out = Path(args.out or Path(args.outputs) / "analysis" / "dtw" / "q2" / args.experiment)
     s = run_q2(args.experiment, args.outputs, out)
     r = s["runs"]
     print(f"Q2: {r['with_predictions']} of {r['in_run_list']} runs have predictions")

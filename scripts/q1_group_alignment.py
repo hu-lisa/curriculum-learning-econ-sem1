@@ -6,7 +6,7 @@ trend types by label permutation, and writes tables, plots and dtw_q1_summary.md
 
 Usage:
     python scripts/q1_group_alignment.py <experiment.yaml> [--n-perm 10000] [--ks 5 10 20]
-        [--seed 0] [--out outputs/analysis/q1/<name>]
+        [--seed 0] [--out outputs/analysis/dtw/q1/<name>]
 """
 
 from __future__ import annotations
@@ -36,11 +36,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED, help="permutation seed")
     ap.add_argument(
-        "--out", default=None, help="output folder (default outputs/analysis/q1/<name>)"
+        "--out", default=None, help="output folder (default outputs/analysis/dtw/q1/<name>)"
     )
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    out = Path(args.out or Path("outputs") / "analysis" / "q1" / load_config(args.experiment).name)
+    out = Path(
+        args.out or Path("outputs") / "analysis" / "dtw" / "q1" / load_config(args.experiment).name
+    )
     m = run_q1(args.experiment, out, n_perm=args.n_perm, ks=args.ks, seed=args.seed)
     print(f"Q1: {m['n_series']} series, {m['n_perm']} permutations, {m['elapsed_seconds']} s")
     print(f"summary: {out / SUMMARY_NAME}")

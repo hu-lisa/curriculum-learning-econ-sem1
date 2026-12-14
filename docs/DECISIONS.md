@@ -158,6 +158,8 @@ Choices made while building the DTW experiment. The design file itself is frozen
 
 - **2026-12-14: `outputs/analysis/` is committed.** At the user's request, the experiment analyses (Q1, Q2 and the v1 vs v1t comparison: summaries, CSV tables, JSON, plots; about 3 MB) are un-ignored so that the results are versioned with the code that produced them. Runs, checkpoints, cache, logs, `results/` and `reports/` stay ignored. v1's Q1 and Q2 folders keep the config's name (`main_v1_q2_indpro`); its run folder is `runs/dtw_v1_q2_indpro`.
 
+- **2026-12-14: DTW analyses live under `outputs/analysis/dtw/`.** At the user's request, `q1/`, `q2/` and `view_comparison/` were moved to `outputs/analysis/dtw/{q1,q2,view_comparison}/`, so that other teams' analyses can sit beside them. The default output folders of `scripts/q1_group_alignment.py`, `scripts/q2_cutoff_analysis.py` and `scripts/dtw_view_comparison.py` (and its default Q2 lookup) moved with them. Earlier entries name the old paths. The committed files were moved unchanged.
+
 ## Proposed spec changes
 
 - **A longer test window for recession claims.** Two recession months cannot support a claim either way.

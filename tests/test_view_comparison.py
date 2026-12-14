@@ -71,7 +71,7 @@ def test_end_to_end_on_fabricated_outputs(tmp_path):
         _write_selection(
             tmp_path / "runs" / exp / "selection" / "INDPRO" / "correlation", CORRELATION
         )
-        co.run_q2(exp, tmp_path, tmp_path / "analysis" / "q2" / exp)
+        co.run_q2(exp, tmp_path, tmp_path / "analysis" / "dtw" / "q2" / exp)
     out = tmp_path / "cmp"
     info = vc.run_view_comparison("v1", "v1t", tmp_path, out)
     assert info["correlation_ranking_identical_in_v1_and_v1t"]
@@ -85,10 +85,11 @@ def test_end_to_end_on_fabricated_outputs(tmp_path):
     text = (out / vc.SUMMARY_NAME).read_text()
     assert "exploratory" in text.lower()
     # a Q2 folder with another name is passed explicitly
-    shutil.move(tmp_path / "analysis" / "q2" / "v1", tmp_path / "analysis" / "q2" / "old_name")
+    q2 = tmp_path / "analysis" / "dtw" / "q2"
+    shutil.move(q2 / "v1", q2 / "old_name")
     with pytest.raises(FileNotFoundError, match="--v1-q2"):
         vc.run_view_comparison("v1", "v1t", tmp_path, out)
-    vc.run_view_comparison("v1", "v1t", tmp_path, out, v1_q2=tmp_path / "analysis/q2/old_name")
+    vc.run_view_comparison("v1", "v1t", tmp_path, out, v1_q2=q2 / "old_name")
 
 
 def test_cutoff_comparison_writes_none_for_an_empty_f4_value():

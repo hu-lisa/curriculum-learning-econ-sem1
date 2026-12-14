@@ -1,0 +1,164 @@
+{
+  "target": "INDPRO",
+  "training_series_source": "fredmd_patchtst_benchmark.json",
+  "fredmd_vintage": "2026-09",
+  "fredmd_sha256": "d6e239038afbdbf4667c2a63c13c942817bc196fedab4355cd7e0d353ecdd65d",
+  "train_start": "1980-01-01",
+  "train_end": "2019-12-01",
+  "months": 480,
+  "selected_series": [
+    "BAA",
+    "S&P div yield",
+    "PAYEMS",
+    "USGOOD",
+    "IPMANSICS",
+    "DMANEMP",
+    "MANEMP",
+    "IPDMAT",
+    "IPFPNSS",
+    "USTPU",
+    "CUMFNS",
+    "USWTRADE",
+    "SRVPRD",
+    "USCONS",
+    "IPMAT"
+  ],
+  "pair_count": 105,
+  "mean_absolute_correlation": 0.47363622091737667,
+  "median_absolute_correlation": 0.5146486314701859,
+  "effective_rank": 4.819708526249723,
+  "pc1_explained_variance_ratio": 0.5575424272386659,
+  "cluster_method": "complete linkage on 1 - absolute Pearson correlation",
+  "cluster_min_absolute_correlation": 0.7,
+  "clusters": [
+    {
+      "series": [
+        "S&P div yield"
+      ]
+    },
+    {
+      "series": [
+        "BAA"
+      ]
+    },
+    {
+      "series": [
+        "IPMAT"
+      ]
+    },
+    {
+      "series": [
+        "IPDMAT",
+        "CUMFNS",
+        "IPMANSICS",
+        "IPFPNSS"
+      ],
+      "min_absolute_correlation": 0.7420724525044886,
+      "mean_absolute_correlation": 0.865171345974297
+    },
+    {
+      "series": [
+        "DMANEMP",
+        "MANEMP",
+        "USGOOD"
+      ],
+      "min_absolute_correlation": 0.9097637337685673,
+      "mean_absolute_correlation": 0.9382831619666979
+    },
+    {
+      "series": [
+        "USWTRADE"
+      ]
+    },
+    {
+      "series": [
+        "USTPU",
+        "PAYEMS",
+        "SRVPRD"
+      ],
+      "min_absolute_correlation": 0.7791715439863937,
+      "mean_absolute_correlation": 0.8468589821694682
+    },
+    {
+      "series": [
+        "USCONS"
+      ]
+    }
+  ],
+  "acf_lags": 24,
+  "mean_acf_profile_rmse": 0.19261081944154554,
+  "strongest_correlation_pairs": [
+    {
+      "series_a": "DMANEMP",
+      "series_b": "MANEMP",
+      "pearson_r": 0.9795488159285604,
+      "absolute_pearson_r": 0.9795488159285604,
+      "acf_profile_rmse": 0.03483365060261134
+    },
+    {
+      "series_a": "IPMANSICS",
+      "series_b": "CUMFNS",
+      "pearson_r": 0.9581760552361522,
+      "absolute_pearson_r": 0.9581760552361522,
+      "acf_profile_rmse": 0.03649237747644393
+    },
+    {
+      "series_a": "PAYEMS",
+      "series_b": "SRVPRD",
+      "pearson_r": 0.9341388126715878,
+      "absolute_pearson_r": 0.9341388126715878,
+      "acf_profile_rmse": 0.08377193708873913
+    },
+    {
+      "series_a": "USGOOD",
+      "series_b": "MANEMP",
+      "pearson_r": 0.9255369362029661,
+      "absolute_pearson_r": 0.9255369362029661,
+      "acf_profile_rmse": 0.055110701310217905
+    },
+    {
+      "series_a": "USGOOD",
+      "series_b": "DMANEMP",
+      "pearson_r": 0.9097637337685673,
+      "absolute_pearson_r": 0.9097637337685673,
+      "acf_profile_rmse": 0.07897249829121876
+    }
+  ],
+  "closest_acf_pairs": [
+    {
+      "series_a": "PAYEMS",
+      "series_b": "USTPU",
+      "pearson_r": 0.8272665898504233,
+      "absolute_pearson_r": 0.8272665898504233,
+      "acf_profile_rmse": 0.02978339285058535
+    },
+    {
+      "series_a": "DMANEMP",
+      "series_b": "MANEMP",
+      "pearson_r": 0.9795488159285604,
+      "absolute_pearson_r": 0.9795488159285604,
+      "acf_profile_rmse": 0.03483365060261134
+    },
+    {
+      "series_a": "IPMANSICS",
+      "series_b": "CUMFNS",
+      "pearson_r": 0.9581760552361522,
+      "absolute_pearson_r": 0.9581760552361522,
+      "acf_profile_rmse": 0.03649237747644393
+    },
+    {
+      "series_a": "CUMFNS",
+      "series_b": "IPMAT",
+      "pearson_r": 0.7536975766109948,
+      "absolute_pearson_r": 0.7536975766109948,
+      "acf_profile_rmse": 0.045870017440079965
+    },
+    {
+      "series_a": "SRVPRD",
+      "series_b": "USCONS",
+      "pearson_r": 0.5563488017810199,
+      "absolute_pearson_r": 0.5563488017810199,
+      "acf_profile_rmse": 0.04775735321880699
+    }
+  ]
+}

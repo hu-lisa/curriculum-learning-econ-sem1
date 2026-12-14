@@ -1,0 +1,607 @@
+[
+  {
+    "label": "pca1_unrestricted",
+    "method": "common",
+    "basis": "pca1",
+    "cap": "unrestricted",
+    "pool": [
+      "BAA",
+      "S&P div yield",
+      "PAYEMS",
+      "USGOOD",
+      "IPMANSICS",
+      "DMANEMP",
+      "MANEMP",
+      "IPDMAT",
+      "IPFPNSS",
+      "USTPU",
+      "CUMFNS",
+      "USWTRADE",
+      "SRVPRD",
+      "USCONS",
+      "IPMAT"
+    ],
+    "folder": "patchtst",
+    "source": "unrestricted",
+    "mean_abs_corr": 0.47363622091737634,
+    "max_abs_corr": 0.9795488159285602,
+    "overlap": 15,
+    "anchors": [
+      "S&P div yield",
+      "BAA"
+    ],
+    "kept": [
+      "S&P div yield",
+      "BAA"
+    ]
+  },
+  {
+    "label": "pca1_cap_50",
+    "method": "common",
+    "basis": "pca1",
+    "cap": "cap_50",
+    "pool": [
+      "S&P div yield",
+      "BAA",
+      "PAYEMS",
+      "IPFPNSS",
+      "PERMIT",
+      "CE16OV",
+      "CMRMTSPLx",
+      "UEMP15OV",
+      "CP3Mx",
+      "IPNMAT",
+      "HWIURATIO",
+      "CES0600000007",
+      "VIXCLSx",
+      "AMDMUOx",
+      "CLAIMSx"
+    ],
+    "folder": "patchtst",
+    "source": "cap_50",
+    "mean_abs_corr": 0.19434374424794024,
+    "max_abs_corr": 0.4945855920051811,
+    "overlap": 15,
+    "anchors": [
+      "S&P div yield",
+      "BAA"
+    ],
+    "kept": [
+      "S&P div yield",
+      "BAA"
+    ]
+  },
+  {
+    "label": "pca1_cap_40",
+    "method": "common",
+    "basis": "pca1",
+    "cap": "cap_40",
+    "pool": [
+      "S&P div yield",
+      "PAYEMS",
+      "HOUSTS",
+      "IPCONGD",
+      "CMRMTSPLx",
+      "TB6MS",
+      "IPNMAT",
+      "HWIURATIO",
+      "UEMP27OV",
+      "VIXCLSx",
+      "AMDMUOx",
+      "CLAIMSx",
+      "W875RX1",
+      "UEMP15T26",
+      "AWOTMAN"
+    ],
+    "folder": "patchtst",
+    "source": "cap_40",
+    "mean_abs_corr": 0.15951343389746364,
+    "max_abs_corr": 0.376648705291829,
+    "overlap": 15,
+    "anchors": [
+      "S&P div yield",
+      "BAA"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "pca5_unrestricted",
+    "method": "common",
+    "basis": "pca5",
+    "cap": "unrestricted",
+    "pool": [
+      "CUMFNS",
+      "IPDMAT",
+      "USTPU",
+      "SRVPRD",
+      "IPMAT",
+      "IPMANSICS",
+      "CES0600000007",
+      "USGOOD",
+      "TOTRESNS",
+      "PAYEMS",
+      "COMPAPFFx",
+      "MANEMP",
+      "IPCONGD",
+      "IPFPNSS",
+      "NDMANEMP"
+    ],
+    "folder": "spca_refit",
+    "source": "pca5_unrestricted",
+    "mean_abs_corr": 0.41209796960589046,
+    "max_abs_corr": 0.9581760552361517,
+    "overlap": 10,
+    "anchors": [
+      "CUMFNS",
+      "IPDMAT",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "IPCONGD",
+      "NDMANEMP",
+      "USTPU",
+      "SRVPRD",
+      "IPMAT"
+    ],
+    "kept": [
+      "CUMFNS",
+      "IPDMAT",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "IPCONGD",
+      "NDMANEMP",
+      "USTPU",
+      "SRVPRD",
+      "IPMAT"
+    ]
+  },
+  {
+    "label": "pca5_cap_50",
+    "method": "common",
+    "basis": "pca5",
+    "cap": "cap_50",
+    "pool": [
+      "CUMFNS",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "NDMANEMP",
+      "USCONS",
+      "UNRATE",
+      "CE16OV",
+      "ISRATIOx",
+      "PERMIT",
+      "CLAIMSx",
+      "UEMP27OV",
+      "VIXCLSx",
+      "USFIRE",
+      "HWI"
+    ],
+    "folder": "spca_refit",
+    "source": "pca5_cap_50",
+    "mean_abs_corr": 0.19924521194116457,
+    "max_abs_corr": 0.49668526731823875,
+    "overlap": 5,
+    "anchors": [
+      "CUMFNS",
+      "IPDMAT",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "IPCONGD",
+      "NDMANEMP",
+      "USTPU",
+      "SRVPRD",
+      "IPMAT"
+    ],
+    "kept": [
+      "CUMFNS",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "NDMANEMP"
+    ]
+  },
+  {
+    "label": "pca5_cap_40",
+    "method": "common",
+    "basis": "pca5",
+    "cap": "cap_40",
+    "pool": [
+      "CUMFNS",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "USTPU",
+      "HWIURATIO",
+      "PERMIT",
+      "UEMP27OV",
+      "VIXCLSx",
+      "GS1",
+      "RETAILx",
+      "UEMP15T26",
+      "AWOTMAN",
+      "AMDMNOx",
+      "UEMP5TO14"
+    ],
+    "folder": "spca_refit",
+    "source": "pca5_cap_40",
+    "mean_abs_corr": 0.1410516715341957,
+    "max_abs_corr": 0.39517276351826724,
+    "overlap": 5,
+    "anchors": [
+      "CUMFNS",
+      "IPDMAT",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "IPCONGD",
+      "NDMANEMP",
+      "USTPU",
+      "SRVPRD",
+      "IPMAT"
+    ],
+    "kept": [
+      "CUMFNS",
+      "CES0600000007",
+      "TOTRESNS",
+      "COMPAPFFx",
+      "USTPU"
+    ]
+  },
+  {
+    "label": "spca1_unrestricted",
+    "method": "common",
+    "basis": "spca1",
+    "cap": "unrestricted",
+    "pool": [
+      "S&P div yield",
+      "USGOOD",
+      "IPMANSICS",
+      "PAYEMS",
+      "MANEMP",
+      "DMANEMP",
+      "IPDMAT",
+      "CUMFNS",
+      "IPFPNSS",
+      "USTPU",
+      "IPMAT",
+      "USWTRADE",
+      "SRVPRD",
+      "USCONS",
+      "IPFINAL"
+    ],
+    "folder": "spca_refit",
+    "source": "spca1_unrestricted",
+    "mean_abs_corr": 0.5204688956745275,
+    "max_abs_corr": 0.9795488159285602,
+    "overlap": 14,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca1_cap_50",
+    "method": "common",
+    "basis": "spca1",
+    "cap": "cap_50",
+    "pool": [
+      "S&P div yield",
+      "USGOOD",
+      "IPFINAL",
+      "CMRMTSPLx",
+      "CE16OV",
+      "UEMP15OV",
+      "USFIRE",
+      "IPNMAT",
+      "HWIURATIO",
+      "PERMIT",
+      "TB6MS",
+      "CLAIMSx",
+      "VIXCLSx",
+      "AMDMUOx",
+      "W875RX1"
+    ],
+    "folder": "spca_refit",
+    "source": "spca1_cap_50",
+    "mean_abs_corr": 0.19680586264750108,
+    "max_abs_corr": 0.46898971233485875,
+    "overlap": 10,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca1_cap_40",
+    "method": "common",
+    "basis": "spca1",
+    "cap": "cap_40",
+    "pool": [
+      "S&P div yield",
+      "USGOOD",
+      "IPDCONGD",
+      "CMRMTSPLx",
+      "IPNMAT",
+      "HWIURATIO",
+      "PERMIT",
+      "TB6MS",
+      "CLAIMSx",
+      "AMDMUOx",
+      "W875RX1",
+      "AWOTMAN",
+      "UEMP15T26",
+      "UEMP5TO14",
+      "BUSINVx"
+    ],
+    "folder": "spca_refit",
+    "source": "spca1_cap_40",
+    "mean_abs_corr": 0.15791734121806125,
+    "max_abs_corr": 0.39295001336867996,
+    "overlap": 10,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca1_loading_unrestricted",
+    "method": "loading",
+    "basis": "spca1",
+    "cap": "unrestricted",
+    "pool": [
+      "S&P div yield",
+      "IPDMAT",
+      "IPMANSICS",
+      "USGOOD",
+      "PAYEMS",
+      "MANEMP",
+      "DMANEMP",
+      "CUMFNS",
+      "USTPU",
+      "IPFPNSS",
+      "USWTRADE",
+      "IPMAT",
+      "IPBUSEQ",
+      "USCONS",
+      "USTRADE"
+    ],
+    "folder": "spca_refit",
+    "source": "spca1_loading_unrestricted",
+    "mean_abs_corr": 0.5142216218620295,
+    "max_abs_corr": 0.9795488159285602,
+    "overlap": 13,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca1_loading_cap_50",
+    "method": "loading",
+    "basis": "spca1",
+    "cap": "cap_50",
+    "pool": [
+      "S&P div yield",
+      "IPDMAT",
+      "USTPU",
+      "UNRATE",
+      "CMRMTSPLx",
+      "CE16OV",
+      "CLAIMSx",
+      "IPNMAT",
+      "USFIRE",
+      "VIXCLSx",
+      "PERMITMW",
+      "GS1",
+      "HWI",
+      "AWOTMAN",
+      "UEMP5TO14"
+    ],
+    "folder": "spca_refit",
+    "source": "spca1_loading_cap_50",
+    "mean_abs_corr": 0.19597306351058105,
+    "max_abs_corr": 0.4732789378986107,
+    "overlap": 6,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca1_loading_cap_40",
+    "method": "loading",
+    "basis": "spca1",
+    "cap": "cap_40",
+    "pool": [
+      "S&P div yield",
+      "IPDMAT",
+      "USTRADE",
+      "HWIURATIO",
+      "CLAIMSx",
+      "IPNMAT",
+      "VIXCLSx",
+      "PERMITMW",
+      "GS1",
+      "AWOTMAN",
+      "DPCERA3M086SBEA",
+      "UEMP5TO14",
+      "AMDMNOx",
+      "UEMP27OV",
+      "T1YFFM"
+    ],
+    "folder": "spca_trial",
+    "source": "spca_cap_40",
+    "mean_abs_corr": 0.15438166012275867,
+    "max_abs_corr": 0.3940463814037697,
+    "overlap": 7,
+    "anchors": [
+      "S&P div yield"
+    ],
+    "kept": [
+      "S&P div yield"
+    ]
+  },
+  {
+    "label": "spca5_unrestricted",
+    "method": "common",
+    "basis": "spca5",
+    "cap": "unrestricted",
+    "pool": [
+      "CUMFNS",
+      "IPDMAT",
+      "USTPU",
+      "IPBUSEQ",
+      "IPFINAL",
+      "IPMANSICS",
+      "COMPAPFFx",
+      "PAYEMS",
+      "CES0600000007",
+      "USGOOD",
+      "TOTRESNS",
+      "MANEMP",
+      "NDMANEMP",
+      "USCONS",
+      "UMCSENTx"
+    ],
+    "folder": "spca_refit",
+    "source": "spca5_unrestricted",
+    "mean_abs_corr": 0.36098703411427263,
+    "max_abs_corr": 0.9581760552361517,
+    "overlap": 8,
+    "anchors": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "IPFINAL",
+      "NDMANEMP",
+      "UMCSENTx",
+      "IPDMAT",
+      "USTPU",
+      "IPBUSEQ"
+    ],
+    "kept": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "IPFINAL",
+      "NDMANEMP",
+      "UMCSENTx",
+      "IPDMAT",
+      "USTPU",
+      "IPBUSEQ"
+    ]
+  },
+  {
+    "label": "spca5_cap_50",
+    "method": "common",
+    "basis": "spca5",
+    "cap": "cap_50",
+    "pool": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "NDMANEMP",
+      "UMCSENTx",
+      "USCONS",
+      "UNRATE",
+      "ISRATIOx",
+      "VIXCLSx",
+      "CLAIMSx",
+      "CE16OV",
+      "S&P 500",
+      "DPCERA3M086SBEA",
+      "PERMIT"
+    ],
+    "folder": "spca_refit",
+    "source": "spca5_cap_50",
+    "mean_abs_corr": 0.1661349212981368,
+    "max_abs_corr": 0.4778003114117552,
+    "overlap": 5,
+    "anchors": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "IPFINAL",
+      "NDMANEMP",
+      "UMCSENTx",
+      "IPDMAT",
+      "USTPU",
+      "IPBUSEQ"
+    ],
+    "kept": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "NDMANEMP",
+      "UMCSENTx"
+    ]
+  },
+  {
+    "label": "spca5_cap_40",
+    "method": "common",
+    "basis": "spca5",
+    "cap": "cap_40",
+    "pool": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "UMCSENTx",
+      "USTPU",
+      "HWIURATIO",
+      "VIXCLSx",
+      "S&P 500",
+      "RETAILx",
+      "PERMIT",
+      "GS1",
+      "UEMP27OV",
+      "AMDMNOx",
+      "AWOTMAN"
+    ],
+    "folder": "spca_refit",
+    "source": "spca5_cap_40",
+    "mean_abs_corr": 0.13234625422593993,
+    "max_abs_corr": 0.39517276351826724,
+    "overlap": 4,
+    "anchors": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "IPFINAL",
+      "NDMANEMP",
+      "UMCSENTx",
+      "IPDMAT",
+      "USTPU",
+      "IPBUSEQ"
+    ],
+    "kept": [
+      "CUMFNS",
+      "COMPAPFFx",
+      "CES0600000007",
+      "TOTRESNS",
+      "UMCSENTx",
+      "USTPU"
+    ]
+  }
+]

@@ -1,0 +1,443 @@
+{
+  "protocol": {
+    "target": "INDPRO",
+    "train_start": "1980-01-01",
+    "train_end": "2019-12-01",
+    "validation_end": "2022-12-01",
+    "test_end": "2025-12-01",
+    "lookback": 24,
+    "horizon": 3,
+    "batch_size": 32,
+    "model": "PatchTSTForForecasting",
+    "model_config": {
+      "input_len": 24,
+      "output_len": 3,
+      "num_features": 1,
+      "patch_len": 6,
+      "patch_stride": 3,
+      "hidden_size": 32,
+      "intermediate_size": 64,
+      "n_heads": 4,
+      "num_layers": 2
+    },
+    "dataset": {
+      "vintage": "2026-09",
+      "source_url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/2026-09-md.csv",
+      "sha256": "d6e239038afbdbf4667c2a63c13c942817bc196fedab4355cd7e0d353ecdd65d",
+      "input_series": 126,
+      "input_months": 812,
+      "eligible_auxiliaries": 124
+    },
+    "target_updates": 200,
+    "auxiliary_updates": 300,
+    "pool_size": 15,
+    "scoring_horizons": [
+      1,
+      2,
+      3
+    ],
+    "cv_splits": 3,
+    "selection_counts_requested": {
+      "common": 5,
+      "idiosyncratic": 5,
+      "both": 5
+    }
+  },
+  "seed_3_from_original_benchmark": true,
+  "selection_runtime_seconds_once": 2.13,
+  "summary": {
+    "validation_mse": {
+      "selected_mean": 0.001132299024547221,
+      "random_mean": 0.0010703144196187355,
+      "mean_selected_minus_random": 6.19846049284856e-05,
+      "selected_mean_percent_vs_random": 5.79125197159967,
+      "selected_wins": 0,
+      "random_wins": 5,
+      "ties": 0
+    },
+    "validation_mae": {
+      "selected_mean": 0.017895617922905567,
+      "random_mean": 0.01715824877173728,
+      "mean_selected_minus_random": 0.0007373691511682864,
+      "selected_mean_percent_vs_random": 4.297461593999418,
+      "selected_wins": 0,
+      "random_wins": 5,
+      "ties": 0
+    },
+    "test_mse": {
+      "selected_mean": 4.021013414228521e-05,
+      "random_mean": 3.7688818612029795e-05,
+      "mean_selected_minus_random": 2.5213155302554106e-06,
+      "selected_mean_percent_vs_random": 6.689823727853964,
+      "selected_wins": 0,
+      "random_wins": 5,
+      "ties": 0
+    },
+    "test_mae": {
+      "selected_mean": 0.004983221167001484,
+      "random_mean": 0.004832979973951872,
+      "mean_selected_minus_random": 0.00015024119304961285,
+      "selected_mean_percent_vs_random": 3.1086657478276774,
+      "selected_wins": 1,
+      "random_wins": 4,
+      "ties": 0
+    }
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "elapsed_seconds": 8.09,
+      "results": [
+        {
+          "condition": "selected",
+          "auxiliary_series": [
+            "BAA",
+            "S&P div yield",
+            "PAYEMS",
+            "USGOOD",
+            "IPMANSICS",
+            "DMANEMP",
+            "MANEMP",
+            "IPDMAT",
+            "IPFPNSS",
+            "USTPU",
+            "CUMFNS",
+            "USWTRADE",
+            "SRVPRD",
+            "USCONS",
+            "IPMAT"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0011236281213362449,
+          "validation_mae": 0.017974494507591275,
+          "test_mse": 4.035893423969301e-05,
+          "test_mae": 0.004969916931365743
+        },
+        {
+          "condition": "random",
+          "auxiliary_series": [
+            "IPDCONGD",
+            "UEMP15T26",
+            "USTPU",
+            "PERMITNE",
+            "PPICMM",
+            "HOUST",
+            "RETAILx",
+            "AAA",
+            "W875RX1",
+            "AWOTMAN",
+            "OILPRICEx",
+            "CES0600000008",
+            "DDURRG3M086SBEA",
+            "CPIAPPSL",
+            "WPSFD49502"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0010397131354483694,
+          "validation_mae": 0.016958329329097563,
+          "test_mse": 3.607657412065727e-05,
+          "test_mae": 0.004634093056559875
+        }
+      ],
+      "selected_minus_random": {
+        "validation_mse": 8.39149858878755e-05,
+        "validation_mae": 0.0010161651784937123,
+        "test_mse": 4.282360119035738e-06,
+        "test_mae": 0.00033582387480586735
+      },
+      "auxiliary_overlap": 1
+    },
+    {
+      "seed": 1,
+      "elapsed_seconds": 5.43,
+      "results": [
+        {
+          "condition": "selected",
+          "auxiliary_series": [
+            "BAA",
+            "S&P div yield",
+            "PAYEMS",
+            "USGOOD",
+            "IPMANSICS",
+            "DMANEMP",
+            "MANEMP",
+            "IPDMAT",
+            "IPFPNSS",
+            "USTPU",
+            "CUMFNS",
+            "USWTRADE",
+            "SRVPRD",
+            "USCONS",
+            "IPMAT"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0011050868639052973,
+          "validation_mae": 0.01782900261830754,
+          "test_mse": 3.95022006276508e-05,
+          "test_mae": 0.004942175032572659
+        },
+        {
+          "condition": "random",
+          "auxiliary_series": [
+            "EXUSUKx",
+            "NONREVSL",
+            "T10YFFM",
+            "DNDGRG3M086SBEA",
+            "HOUST",
+            "BUSLOANS",
+            "CLAIMSx",
+            "MANEMP",
+            "S&P div yield",
+            "CP3Mx",
+            "TB3SMFFM",
+            "CLF16OV",
+            "IPFINAL",
+            "AAAFFM",
+            "T1YFFM"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0010535741740221398,
+          "validation_mae": 0.01673330403716602,
+          "test_mse": 3.636008783228327e-05,
+          "test_mae": 0.004745886626308009
+        }
+      ],
+      "selected_minus_random": {
+        "validation_mse": 5.1512689883157414e-05,
+        "validation_mae": 0.0010956985811415194,
+        "test_mse": 3.1421127953675266e-06,
+        "test_mae": 0.00019628840626464972
+      },
+      "auxiliary_overlap": 2
+    },
+    {
+      "seed": 2,
+      "elapsed_seconds": 5.56,
+      "results": [
+        {
+          "condition": "selected",
+          "auxiliary_series": [
+            "BAA",
+            "S&P div yield",
+            "PAYEMS",
+            "USGOOD",
+            "IPMANSICS",
+            "DMANEMP",
+            "MANEMP",
+            "IPDMAT",
+            "IPFPNSS",
+            "USTPU",
+            "CUMFNS",
+            "USWTRADE",
+            "SRVPRD",
+            "USCONS",
+            "IPMAT"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0011475699307736743,
+          "validation_mae": 0.017811988333454754,
+          "test_mse": 4.0471331184872637e-05,
+          "test_mae": 0.00501093091598242
+        },
+        {
+          "condition": "random",
+          "auxiliary_series": [
+            "HOUST",
+            "T5YFFM",
+            "CES2000000008",
+            "CPIULFSL",
+            "IPNCONGD",
+            "HOUSTS",
+            "CPITRNSL",
+            "UEMP15OV",
+            "AWHMAN",
+            "RETAILx",
+            "IPFINAL",
+            "PCEPI",
+            "AWOTMAN",
+            "ISRATIOx",
+            "AMDMNOx"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0010793661468393781,
+          "validation_mae": 0.016919854264865343,
+          "test_mse": 3.74890967363053e-05,
+          "test_mae": 0.004848404816969559
+        }
+      ],
+      "selected_minus_random": {
+        "validation_mse": 6.820378393429614e-05,
+        "validation_mae": 0.0008921340685894112,
+        "test_mse": 2.982234448567337e-06,
+        "test_mae": 0.0001625260990128618
+      },
+      "auxiliary_overlap": 0
+    },
+    {
+      "seed": 3,
+      "elapsed_seconds": 11.26,
+      "results": [
+        {
+          "condition": "selected",
+          "auxiliary_series": [
+            "BAA",
+            "S&P div yield",
+            "PAYEMS",
+            "USGOOD",
+            "IPMANSICS",
+            "DMANEMP",
+            "MANEMP",
+            "IPDMAT",
+            "IPFPNSS",
+            "USTPU",
+            "CUMFNS",
+            "USWTRADE",
+            "SRVPRD",
+            "USCONS",
+            "IPMAT"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0011408098255284605,
+          "validation_mae": 0.017533666534479898,
+          "test_mse": 3.9850461986086484e-05,
+          "test_mae": 0.004961718659437688
+        },
+        {
+          "condition": "random",
+          "auxiliary_series": [
+            "USTPU",
+            "EXJPUSx",
+            "IPNMAT",
+            "CUMFNS",
+            "DMANEMP",
+            "EXCAUSx",
+            "IPCONGD",
+            "CES0600000008",
+            "CUSR0000SA0L5",
+            "FEDFUNDS",
+            "CPIULFSL",
+            "SRVPRD",
+            "IPFINAL",
+            "UEMP15OV",
+            "M2REAL"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.001065231483772966,
+          "validation_mae": 0.01706149126085727,
+          "test_mse": 3.809818341562506e-05,
+          "test_mae": 0.004901413856462893
+        }
+      ],
+      "selected_minus_random": {
+        "validation_mse": 7.557834175549454e-05,
+        "validation_mae": 0.0004721752736226263,
+        "test_mse": 1.752278570461423e-06,
+        "test_mae": 6.03048029747949e-05
+      },
+      "auxiliary_overlap": 4
+    },
+    {
+      "seed": 4,
+      "elapsed_seconds": 5.57,
+      "results": [
+        {
+          "condition": "selected",
+          "auxiliary_series": [
+            "BAA",
+            "S&P div yield",
+            "PAYEMS",
+            "USGOOD",
+            "IPMANSICS",
+            "DMANEMP",
+            "MANEMP",
+            "IPDMAT",
+            "IPFPNSS",
+            "USTPU",
+            "CUMFNS",
+            "USWTRADE",
+            "SRVPRD",
+            "USCONS",
+            "IPMAT"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.0011444003811924284,
+          "validation_mae": 0.018328937620694367,
+          "test_mse": 4.086774267312312e-05,
+          "test_mae": 0.005031364295648911
+        },
+        {
+          "condition": "random",
+          "auxiliary_series": [
+            "AAAFFM",
+            "UEMPMEAN",
+            "CE16OV",
+            "AWHMAN",
+            "PERMITW",
+            "SRVPRD",
+            "USFIRE",
+            "TB6SMFFM",
+            "CUSR0000SA0L2",
+            "CPITRNSL",
+            "WPSID61",
+            "PERMIT",
+            "T1YFFM",
+            "USGOVT",
+            "CP3Mx"
+          ],
+          "target_updates": 200,
+          "auxiliary_updates": 300,
+          "validation_windows": 34,
+          "test_windows": 34,
+          "optimizer_updates": 500,
+          "validation_mse": 0.001113687158010824,
+          "validation_mae": 0.018118264966700205,
+          "test_mse": 4.042015095527809e-05,
+          "test_mae": 0.00503510151345902
+        }
+      ],
+      "selected_minus_random": {
+        "validation_mse": 3.071322318160441e-05,
+        "validation_mae": 0.00021067265399416293,
+        "test_mse": 4.475917178450281e-07,
+        "test_mae": -3.737217810109543e-06
+      },
+      "auxiliary_overlap": 1
+    }
+  ]
+}

@@ -1,0 +1,556 @@
+{
+  "protocol": {
+    "target": "INDPRO",
+    "train_start": "1980-01-01",
+    "train_end": "2019-12-01",
+    "validation_end": "2022-12-01",
+    "test_end": "2025-12-01",
+    "lookback": 24,
+    "horizon": 3,
+    "batch_size": 32,
+    "model": "PatchTSTForForecasting",
+    "model_config": {
+      "input_len": 24,
+      "output_len": 3,
+      "num_features": 1,
+      "patch_len": 6,
+      "patch_stride": 3,
+      "hidden_size": 32,
+      "intermediate_size": 64,
+      "n_heads": 4,
+      "num_layers": 2
+    },
+    "dataset": {
+      "vintage": "2026-09",
+      "source_url": "https://www.stlouisfed.org/-/media/project/frbstl/stlouisfed/research/fred-md/monthly/2026-09-md.csv",
+      "sha256": "d6e239038afbdbf4667c2a63c13c942817bc196fedab4355cd7e0d353ecdd65d",
+      "input_series": 126,
+      "input_months": 812,
+      "eligible_auxiliaries": 124
+    },
+    "target_updates": 200,
+    "auxiliary_updates": 300,
+    "pool_size": 15,
+    "scoring_horizons": [
+      1,
+      2,
+      3
+    ],
+    "cv_splits": 3,
+    "selection_counts_requested": {
+      "common": 5,
+      "idiosyncratic": 5,
+      "both": 5
+    }
+  },
+  "training_months": 480,
+  "lasso_picks_in_priority_order": [
+    "S&P div yield",
+    "BAA"
+  ],
+  "lasso_pick_correlations": {
+    "S&P div yield": {
+      "S&P div yield": 1.0,
+      "BAA": 0.4396066676290593
+    },
+    "BAA": {
+      "S&P div yield": 0.4396066676290593,
+      "BAA": 1.0
+    }
+  },
+  "conditions": [
+    {
+      "condition": "unrestricted",
+      "correlation_cap": null,
+      "status": "feasible",
+      "auxiliary_series": [
+        "BAA",
+        "S&P div yield",
+        "PAYEMS",
+        "USGOOD",
+        "IPMANSICS",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "added": [],
+      "removed": [],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.47363622091737645,
+      "max_absolute_correlation": 0.9795488159285602,
+      "mean_common_score": 0.24065840713263628
+    },
+    {
+      "condition": "cap_90",
+      "correlation_cap": 0.9,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "USGOOD",
+        "IPMANSICS",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "USWTRADE",
+        "USCONS",
+        "IPMAT",
+        "IPBUSEQ",
+        "USTRADE",
+        "UNRATE",
+        "PERMIT"
+      ],
+      "added": [
+        "IPBUSEQ",
+        "USTRADE",
+        "UNRATE",
+        "PERMIT"
+      ],
+      "removed": [
+        "DMANEMP",
+        "MANEMP",
+        "CUMFNS",
+        "SRVPRD"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.39103181909392626,
+      "max_absolute_correlation": 0.8993183529203724,
+      "mean_common_score": 0.22633035784829797
+    },
+    {
+      "condition": "cap_80",
+      "correlation_cap": 0.8,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "IPMANSICS",
+        "DMANEMP",
+        "USWTRADE",
+        "USCONS",
+        "IPMAT",
+        "IPBUSEQ",
+        "USTRADE",
+        "UNRATE",
+        "PERMIT",
+        "NDMANEMP",
+        "CE16OV",
+        "USFIRE"
+      ],
+      "added": [
+        "IPBUSEQ",
+        "USTRADE",
+        "UNRATE",
+        "PERMIT",
+        "NDMANEMP",
+        "CE16OV",
+        "USFIRE"
+      ],
+      "removed": [
+        "USGOOD",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "SRVPRD"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.3356194218628977,
+      "max_absolute_correlation": 0.7795266395101239,
+      "mean_common_score": 0.21012441055888395
+    },
+    {
+      "condition": "cap_70",
+      "correlation_cap": 0.7,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "IPMANSICS",
+        "USTRADE",
+        "UNRATE",
+        "PERMIT",
+        "NDMANEMP",
+        "CE16OV",
+        "USFIRE",
+        "IPCONGD",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "TB6MS",
+        "IPNMAT"
+      ],
+      "added": [
+        "USTRADE",
+        "UNRATE",
+        "PERMIT",
+        "NDMANEMP",
+        "CE16OV",
+        "USFIRE",
+        "IPCONGD",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "TB6MS",
+        "IPNMAT"
+      ],
+      "removed": [
+        "USGOOD",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.24523241388216374,
+      "max_absolute_correlation": 0.6913802069749082,
+      "mean_common_score": 0.1840538193341171
+    },
+    {
+      "condition": "cap_60",
+      "correlation_cap": 0.6,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "IPMANSICS",
+        "UNRATE",
+        "PERMIT",
+        "CE16OV",
+        "USFIRE",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "TB6MS",
+        "HWIURATIO",
+        "CES0600000007",
+        "VIXCLSx",
+        "AMDMUOx"
+      ],
+      "added": [
+        "UNRATE",
+        "PERMIT",
+        "CE16OV",
+        "USFIRE",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "TB6MS",
+        "HWIURATIO",
+        "CES0600000007",
+        "VIXCLSx",
+        "AMDMUOx"
+      ],
+      "removed": [
+        "USGOOD",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.2227198804347654,
+      "max_absolute_correlation": 0.5690793151142858,
+      "mean_common_score": 0.17218153959114552
+    },
+    {
+      "condition": "cap_50",
+      "correlation_cap": 0.5,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "IPFPNSS",
+        "PERMIT",
+        "CE16OV",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "CP3Mx",
+        "IPNMAT",
+        "HWIURATIO",
+        "CES0600000007",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx"
+      ],
+      "added": [
+        "PERMIT",
+        "CE16OV",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "CP3Mx",
+        "IPNMAT",
+        "HWIURATIO",
+        "CES0600000007",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx"
+      ],
+      "removed": [
+        "USGOOD",
+        "IPMANSICS",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield",
+        "BAA"
+      ],
+      "mean_absolute_correlation": 0.19434374424794024,
+      "max_absolute_correlation": 0.4945855920051811,
+      "mean_common_score": 0.16360576178741043
+    },
+    {
+      "condition": "cap_40",
+      "correlation_cap": 0.4,
+      "status": "feasible",
+      "auxiliary_series": [
+        "S&P div yield",
+        "PAYEMS",
+        "HOUSTS",
+        "IPCONGD",
+        "CMRMTSPLx",
+        "TB6MS",
+        "IPNMAT",
+        "HWIURATIO",
+        "UEMP27OV",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx",
+        "W875RX1",
+        "UEMP15T26",
+        "AWOTMAN"
+      ],
+      "added": [
+        "HOUSTS",
+        "IPCONGD",
+        "CMRMTSPLx",
+        "TB6MS",
+        "IPNMAT",
+        "HWIURATIO",
+        "UEMP27OV",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx",
+        "W875RX1",
+        "UEMP15T26",
+        "AWOTMAN"
+      ],
+      "removed": [
+        "BAA",
+        "USGOOD",
+        "IPMANSICS",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield"
+      ],
+      "mean_absolute_correlation": 0.1595134338974636,
+      "max_absolute_correlation": 0.37664870529182903,
+      "mean_common_score": 0.14960538901536097
+    }
+  ],
+  "random_controls": [
+    {
+      "condition": "random",
+      "seed": 0,
+      "status": "feasible",
+      "correlation_cap": null,
+      "auxiliary_series": [
+        "IPDCONGD",
+        "UEMP15T26",
+        "USTPU",
+        "PERMITNE",
+        "PPICMM",
+        "HOUST",
+        "RETAILx",
+        "AAA",
+        "W875RX1",
+        "AWOTMAN",
+        "OILPRICEx",
+        "CES0600000008",
+        "DDURRG3M086SBEA",
+        "CPIAPPSL",
+        "WPSFD49502"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [],
+      "mean_absolute_correlation": 0.08102103205547939,
+      "max_absolute_correlation": 0.8519577479346518,
+      "mean_common_score": 0.09687408582839445
+    },
+    {
+      "condition": "random",
+      "seed": 1,
+      "status": "feasible",
+      "correlation_cap": null,
+      "auxiliary_series": [
+        "EXUSUKx",
+        "NONREVSL",
+        "T10YFFM",
+        "DNDGRG3M086SBEA",
+        "HOUST",
+        "BUSLOANS",
+        "CLAIMSx",
+        "MANEMP",
+        "S&P div yield",
+        "CP3Mx",
+        "TB3SMFFM",
+        "CLF16OV",
+        "IPFINAL",
+        "AAAFFM",
+        "T1YFFM"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [
+        "S&P div yield"
+      ],
+      "mean_absolute_correlation": 0.11970889773629748,
+      "max_absolute_correlation": 0.9645945693899461,
+      "mean_common_score": 0.08930781031042957
+    },
+    {
+      "condition": "random",
+      "seed": 2,
+      "status": "feasible",
+      "correlation_cap": null,
+      "auxiliary_series": [
+        "HOUST",
+        "T5YFFM",
+        "CES2000000008",
+        "CPIULFSL",
+        "IPNCONGD",
+        "HOUSTS",
+        "CPITRNSL",
+        "UEMP15OV",
+        "AWHMAN",
+        "RETAILx",
+        "IPFINAL",
+        "PCEPI",
+        "AWOTMAN",
+        "ISRATIOx",
+        "AMDMNOx"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [],
+      "mean_absolute_correlation": 0.12481426271258787,
+      "max_absolute_correlation": 0.945708662034976,
+      "mean_common_score": 0.10489718483270134
+    },
+    {
+      "condition": "random",
+      "seed": 3,
+      "status": "feasible",
+      "correlation_cap": null,
+      "auxiliary_series": [
+        "USTPU",
+        "EXJPUSx",
+        "IPNMAT",
+        "CUMFNS",
+        "DMANEMP",
+        "EXCAUSx",
+        "IPCONGD",
+        "CES0600000008",
+        "CUSR0000SA0L5",
+        "FEDFUNDS",
+        "CPIULFSL",
+        "SRVPRD",
+        "IPFINAL",
+        "UEMP15OV",
+        "M2REAL"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [],
+      "mean_absolute_correlation": 0.17687459457699764,
+      "max_absolute_correlation": 0.9589611766508241,
+      "mean_common_score": 0.1403021449682864
+    },
+    {
+      "condition": "random",
+      "seed": 4,
+      "status": "feasible",
+      "correlation_cap": null,
+      "auxiliary_series": [
+        "AAAFFM",
+        "UEMPMEAN",
+        "CE16OV",
+        "AWHMAN",
+        "PERMITW",
+        "SRVPRD",
+        "USFIRE",
+        "TB6SMFFM",
+        "CUSR0000SA0L2",
+        "CPITRNSL",
+        "WPSID61",
+        "PERMIT",
+        "T1YFFM",
+        "USGOVT",
+        "CP3Mx"
+      ],
+      "series_count": 15,
+      "lasso_picks_retained": [],
+      "mean_absolute_correlation": 0.15303530437470533,
+      "max_absolute_correlation": 0.9753881776512215,
+      "mean_common_score": 0.10987398863606897
+    }
+  ]
+}

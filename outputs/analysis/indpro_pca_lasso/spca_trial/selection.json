@@ -1,0 +1,214 @@
+{
+  "pools": [
+    {
+      "condition": "pca_unrestricted",
+      "reference": "unrestricted",
+      "pool": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "USGOOD",
+        "IPMANSICS",
+        "DMANEMP",
+        "MANEMP",
+        "IPDMAT",
+        "IPFPNSS",
+        "USTPU",
+        "CUMFNS",
+        "USWTRADE",
+        "SRVPRD",
+        "USCONS",
+        "IPMAT"
+      ],
+      "overlap": 15,
+      "redundancy": 0.47363622091737645,
+      "persistence": 0.4833134025190842,
+      "removed": [],
+      "added": []
+    },
+    {
+      "condition": "pca_cap_50",
+      "reference": "cap_50",
+      "pool": [
+        "S&P div yield",
+        "BAA",
+        "PAYEMS",
+        "IPFPNSS",
+        "PERMIT",
+        "CE16OV",
+        "CMRMTSPLx",
+        "UEMP15OV",
+        "CP3Mx",
+        "IPNMAT",
+        "HWIURATIO",
+        "CES0600000007",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx"
+      ],
+      "overlap": 15,
+      "redundancy": 0.19434374424794024,
+      "persistence": 0.32677720981874336,
+      "removed": [],
+      "added": []
+    },
+    {
+      "condition": "pca_cap_40",
+      "reference": "cap_40",
+      "pool": [
+        "S&P div yield",
+        "PAYEMS",
+        "HOUSTS",
+        "IPCONGD",
+        "CMRMTSPLx",
+        "TB6MS",
+        "IPNMAT",
+        "HWIURATIO",
+        "UEMP27OV",
+        "VIXCLSx",
+        "AMDMUOx",
+        "CLAIMSx",
+        "W875RX1",
+        "UEMP15T26",
+        "AWOTMAN"
+      ],
+      "overlap": 15,
+      "redundancy": 0.1595134338974636,
+      "persistence": 0.18441846053515656,
+      "removed": [],
+      "added": []
+    },
+    {
+      "condition": "spca_unrestricted",
+      "reference": "unrestricted",
+      "pool": [
+        "S&P div yield",
+        "BAA",
+        "IPDMAT",
+        "IPMANSICS",
+        "USGOOD",
+        "PAYEMS",
+        "MANEMP",
+        "DMANEMP",
+        "CUMFNS",
+        "USTPU",
+        "IPFPNSS",
+        "USWTRADE",
+        "IPMAT",
+        "IPBUSEQ",
+        "USCONS"
+      ],
+      "overlap": 14,
+      "redundancy": 0.47356008864471727,
+      "persistence": 0.46843573910069397,
+      "removed": [
+        "SRVPRD"
+      ],
+      "added": [
+        "IPBUSEQ"
+      ]
+    },
+    {
+      "condition": "spca_cap_50",
+      "reference": "cap_50",
+      "pool": [
+        "S&P div yield",
+        "BAA",
+        "IPDMAT",
+        "USTPU",
+        "UNRATE",
+        "CMRMTSPLx",
+        "CE16OV",
+        "CLAIMSx",
+        "IPNMAT",
+        "USFIRE",
+        "VIXCLSx",
+        "PERMITMW",
+        "HWI",
+        "AWOTMAN",
+        "TB3MS"
+      ],
+      "overlap": 7,
+      "redundancy": 0.18988658378935447,
+      "persistence": 0.2877698302017669,
+      "removed": [
+        "AMDMUOx",
+        "CES0600000007",
+        "CP3Mx",
+        "HWIURATIO",
+        "IPFPNSS",
+        "PAYEMS",
+        "PERMIT",
+        "UEMP15OV"
+      ],
+      "added": [
+        "AWOTMAN",
+        "HWI",
+        "IPDMAT",
+        "PERMITMW",
+        "TB3MS",
+        "UNRATE",
+        "USFIRE",
+        "USTPU"
+      ]
+    },
+    {
+      "condition": "spca_cap_40",
+      "reference": "cap_40",
+      "pool": [
+        "S&P div yield",
+        "IPDMAT",
+        "USTRADE",
+        "HWIURATIO",
+        "CLAIMSx",
+        "IPNMAT",
+        "VIXCLSx",
+        "PERMITMW",
+        "GS1",
+        "AWOTMAN",
+        "DPCERA3M086SBEA",
+        "UEMP5TO14",
+        "AMDMNOx",
+        "UEMP27OV",
+        "T1YFFM"
+      ],
+      "overlap": 7,
+      "redundancy": 0.15438166012275867,
+      "persistence": 0.2065583943984576,
+      "removed": [
+        "AMDMUOx",
+        "CMRMTSPLx",
+        "HOUSTS",
+        "IPCONGD",
+        "PAYEMS",
+        "TB6MS",
+        "UEMP15T26",
+        "W875RX1"
+      ],
+      "added": [
+        "AMDMNOx",
+        "DPCERA3M086SBEA",
+        "GS1",
+        "IPDMAT",
+        "PERMITMW",
+        "T1YFFM",
+        "UEMP5TO14",
+        "USTRADE"
+      ]
+    }
+  ],
+  "correlations": [
+    {
+      "horizon": 1,
+      "absolute_pc1_correlation": 0.9718225964891875
+    },
+    {
+      "horizon": 2,
+      "absolute_pc1_correlation": 0.9614573952626718
+    },
+    {
+      "horizon": 3,
+      "absolute_pc1_correlation": 0.9578166540939025
+    }
+  ]
+}

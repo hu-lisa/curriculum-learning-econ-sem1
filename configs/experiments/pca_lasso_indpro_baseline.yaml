@@ -1,0 +1,12 @@
+# Original one-factor, uncapped selection on the team's common data and model.
+name: pca_lasso_indpro_baseline
+data:
+  targets: [INDPRO]
+selection:
+  selector: [pca_lasso, random_k, correlation]
+  params:
+    pca_lasso: {n_factors: 1, correlation_cap: null}
+    random_k: {n_draws: 20}
+  cutoff: {type: top_k, k: [0, 15]}
+dataset:
+  role: pooled

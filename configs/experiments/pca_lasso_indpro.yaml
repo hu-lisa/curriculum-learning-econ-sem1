@@ -1,0 +1,14 @@
+# Compare five ordinary and five scaled factors at equal pool size and correlation cap.
+name: pca_lasso_indpro
+data:
+  targets: [INDPRO]
+selection:
+  selector: [pca_lasso, scaled_pca_lasso, random_capped, random_k, correlation]
+  params:
+    pca_lasso: {n_factors: 5, correlation_cap: 0.40}
+    scaled_pca_lasso: {n_factors: 5, correlation_cap: 0.40}
+    random_capped: {n_draws: 20, correlation_cap: 0.40}
+    random_k: {n_draws: 20}
+  cutoff: {type: top_k, k: [0, 15]}
+dataset:
+  role: pooled

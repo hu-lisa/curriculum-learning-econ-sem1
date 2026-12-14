@@ -35,8 +35,11 @@ DESIGN_TABLE = [
     ("C3", "cleaning.max_missing_train", 0.10),
     ("C4", "cleaning.max_carry_months", 12),
     ("C5", "cleaning.drop_if_missing_after_train", False),
-    ("F5", "selection.selector",
-     ["dtw", "random_k", "correlation", "same_group", "target_only", "all"]),
+    (
+        "F5",
+        "selection.selector",
+        ["dtw", "random_k", "correlation", "same_group", "target_only", "all"],
+    ),
     ("D1", "dtw.view", "levels"),
     ("D2", "dtw.distance", "franses_wiemann"),
     ("D3", "dtw.fw_mode", "diff"),
@@ -85,8 +88,9 @@ def cfg():
     return load_config(CONFIG)
 
 
-@pytest.mark.parametrize(("design_id", "path", "expected"), DESIGN_TABLE,
-                         ids=[f"{d}:{p}" for d, p, _ in DESIGN_TABLE])
+@pytest.mark.parametrize(
+    ("design_id", "path", "expected"), DESIGN_TABLE, ids=[f"{d}:{p}" for d, p, _ in DESIGN_TABLE]
+)
 def test_config_matches_design(cfg, design_id, path, expected):
     assert _get(cfg, path) == expected, f"{design_id}: {path}"
 

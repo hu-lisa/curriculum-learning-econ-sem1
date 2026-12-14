@@ -1,6 +1,6 @@
 # Pipeline technical spec
 
-**Status:** v1.2 (2026-12-13; DTW `fw_mode`, scoring against the raw target, shared k=0, random-k at subset/derived sizes, selector code in cache keys and run ids; v1.1: selector outputs loosened to ranking / subset / derived). This is the build contract: the file layout, the interfaces and the file formats. For the reasons behind each feature, read `README.md`. Feature IDs (F1–F49) match the README's feature table.
+**Status:** v1.3 (2026-12-13; DTW experiment v1: SmallMLP model, Q1 and Q2 analyses, random-k k=all for pool-size subsets, one-sided DM). v1.2 (2026-12-13; DTW `fw_mode`, scoring against the raw target, shared k=0, random-k at subset/derived sizes, selector code in cache keys and run ids; v1.1: selector outputs loosened to ranking / subset / derived). This is the build contract: the file layout, the interfaces and the file formats. For the reasons behind each feature, read `README.md`. Feature IDs (F1–F49) match the README's feature table.
 
 **BasicTS target version:** `basicts==1.1.0` (PyPI). The facts below were checked against that wheel's source:
 - `BasicTSForecastingDataset` loads `{train,val,test}_data.npy` (and `*_timestamps.npy`) from `data_file_path`. It slices windows `[i : i+input_len]` as inputs and `[i+input_len : i+input_len+output_len]` as targets.
@@ -36,7 +36,8 @@
 │   │   └── README.md             # where to download, naming rule
 │   └── metadata/
 │       ├── fredmd_series.csv     # mnemonic, description, group_id, group_name, tcode (committed)
-│       └── nber_recessions.csv   # peak, trough (YYYY-MM) since 1959 (committed)
+│       ├── nber_recessions.csv   # peak, trough (YYYY-MM) since 1959 (committed)
+│       └── indicator_roles.csv   # mnemonic, role (leading/coincident), source: DTW experiment Q1, E7(ii)
 ├── src/fredpipe/
 │   ├── __init__.py
 │   ├── config.py                 # dataclasses, YAML load + merge with defaults, validation, sweep expansion, hashing
@@ -68,15 +69,24 @@
 │   ├── evaluate/
 │   │   ├── benchmarks.py         # random walk, historical mean, AR(p)
 │   │   ├── metrics.py            # RMSE, MAE, MASE, relative RMSE
-│   │   ├── dm_test.py            # Diebold–Mariano with HLN correction
+│   │   ├── dm_test.py            # Diebold–Mariano with HLN correction (two-sided or one-sided)
 │   │   └── results_table.py      # append/read outputs/results/results.parquet
 │   ├── report/
 │   │   ├── report.py             # tables per experiment
 │   │   └── plots.py              # error-vs-k with random-k band; group-mix bars
+│   ├── analysis/                 # experiment analyses on top of the core (no training)
+│   │   ├── stats.py              # permutation p-values, Holm step-down
+│   │   ├── markdown.py           # markdown tables for summaries
+│   │   ├── alignment.py          # DTW experiment Q1: pairwise matrices, group-alignment tests
+│   │   ├── q1.py                 # DTW experiment Q1 runner (tables, plots, dtw_q1_summary)
+│   │   ├── cutoff.py             # DTW experiment Q2: per-setting RMSE, F4 cutoff, DM families
+│   │   └── plots.py              # Q1 heatmap and enrichment bars, Q2 RMSE-vs-k
 │   └── utils/                    # hashing, logging, seeding, git commit lookup
 ├── scripts/
 │   ├── run.py                    # python scripts/run.py <yaml> [--dry-run] [--only-prepare] [--force]
-│   └── report.py                 # python scripts/report.py <experiment_name>
+│   ├── report.py                 # python scripts/report.py <experiment_name>
+│   ├── q1_group_alignment.py     # DTW experiment Q1: <experiment.yaml> [--n-perm] [--ks] [--seed] [--out]
+│   └── q2_cutoff_analysis.py     # DTW experiment Q2: <experiment_name> [--outputs] [--out]
 ├── tests/
 │   ├── test_config.py
 │   ├── test_transforms.py
@@ -378,6 +388,15 @@ outputs/
 │       ├── metrics.json                        # overall + recession + expansion (+ month counts) + DM vs AR
 │       └── run_info.json                       # git commit, timestamps, durations, device, package versions
 ├── results/results.parquet                     # one row per run, all experiments (schema below)
+├── analysis/q1/<experiment>/                   # DTW experiment Q1 (training months only)
+│   ├── dtw_matrix.csv, dtw_lag_matrix.csv, corr_matrix.csv
+│   ├── alignment_stats.csv                     # measure, labels, statistic, k, group, observed, perm_mean, perm_sd, p_value, ...
+│   ├── nn_group_{counts,shares}[_corr].csv, cross_group_pairs[_corr].csv, indicator_overlap.csv
+│   ├── dtw_matrix_heatmap.png, enrichment_by_group.png, q1_manifest.json
+│   └── dtw_q1_summary.md
+├── analysis/q2/<experiment>/                   # DTW experiment Q2 (reads run_list.csv + predictions.csv)
+│   ├── by_selector_k.csv, dm_tests.csv, cutoff_summary.json, rmse_vs_k.png
+│   └── dtw_q2_summary.md
 └── reports/<experiment>/
     ├── summary_by_selector_k.csv               # mean ± sd over seeds (and draws)
     ├── error_vs_k_<target>.png
@@ -385,6 +404,11 @@ outputs/
 ```
 
 **`results.parquet` columns:** `experiment, run_id, target, selector, selection_kind, selector_params_json, draw, k, n_selected, role, model, model_params_json, input_len, horizon, seed, train_end, val_end, test_start, test_end, vintage_sha, git_commit, rmse, mae, mase, rel_rmse_ar, dm_stat, dm_pvalue, rmse_recession, rmse_expansion, n_recession, n_expansion, n_test, best_epoch, train_seconds, created_at`.
+
+**Experiment analyses** (`fredpipe.analysis`, no training; design `docs/experiments/dtw-v1.md`):
+- **Q1** (`scripts/q1_group_alignment.py <experiment.yaml>`): builds the panel once from the YAML's data and cleaning (first target), cuts it to training months with `make_selection_input`, and makes every surviving series the target in turn. The `dtw` selector, with the YAML's `dtw` params, gives the DTW matrix; the `correlation` selector on the transformed view gives `1 − |ρ|`. The matrix must be symmetric within 1e-9 relative (else an error); the two directions are averaged. Labels: FRED-MD group, and trend type from tcode (1 levels; 2, 5 first difference; 3, 6 second difference; 4, 7 other). Statistics per matrix × labels: own-group share among the k nearest (overall and per label), within/between mean distance ratio, nearest-neighbour agreement, each with a label-permutation test (group sizes kept, fixed seed, one-sided p = (1 + #extreme)/(n + 1)). Also the nearest-neighbour group table, cross-group nearest pairs with DTW's average lag, and indicator roles from `data/metadata/indicator_roles.csv`.
+- **Q2** (`scripts/q2_cutoff_analysis.py <experiment_name>`): reads only the runs in `run_list.csv` and their `predictions.csv`. Per (selector, k, draw): the seed-averaged forecast, and RMSE mean, sd and se over seeds, plus RMSE relative to AR, for overall, NBER recession, expansion and COVID-excluded (2020-03..2021-06 dropped). F4 cutoff for `dtw` (k=0 = `target_only`): best_k, cutoff_1se, detrimental_from (DM-HLN one-sided, Holm), dtw_stops_beating_random (random-k 10th percentile of draw means). DM families, each Holm-corrected within family and period: dtw vs target_only, dtw vs random-k, best_k vs larger k.
+- Markdown files written for one experiment carry its name (dtw_q1_summary, dtw_q2_summary).
 
 ---
 

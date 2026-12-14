@@ -108,3 +108,108 @@ def plot_enrichment_by_group(stats: dict[str, pd.DataFrame], ks: list[int], path
     fig.savefig(path_out, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
+
+SELECTOR_COLOURS = {  # fixed per entity, never by rank
+    "dtw": PALETTE[0],
+    "correlation": PALETTE[1],
+    "same_group": PALETTE[2],
+    "target_only": PALETTE[3],
+    "all": PALETTE[4],
+}
+
+
+def plot_rmse_vs_k(by: pd.DataFrame, primary: dict, target: str, path_out: Path) -> None:
+    """Q2: mean test RMSE vs k (overall), symlog x so k=0 shows.
+
+    DTW with ±1 se bars, correlation, the random-k 10–90% band of draw means and their mean,
+    points for same_group, target_only and all, the AR line, and vertical lines at best_k and
+    cutoff_1se. ``by`` is the ``by_selector_k`` frame; ``primary`` the F4 summary.
+    """
+    o = by[by.period == "overall"]
+    single = o[o.draw.astype(str) != "across_draws"]
+    k0 = single[single.selector == "target_only"]
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    _style(ax)
+    band = o[(o.selector == "random_k") & (o.draw.astype(str) == "across_draws")]
+    band = band.sort_values("n_selected")
+    if len(band):
+        ax.fill_between(
+            band["n_selected"],
+            band["rmse_p10_draws"],
+            band["rmse_p90_draws"],
+            color=GREY,
+            alpha=0.22,
+            lw=0,
+            label="random-k, 10–90% of draws",
+        )
+        ax.plot(
+            band["n_selected"],
+            band["rmse_mean"],
+            color=GREY,
+            lw=1.6,
+            marker="o",
+            ms=4,
+            label="random-k, mean of draws",
+        )
+    for sel in ("correlation", "dtw"):
+        line = pd.concat([k0, single[single.selector == sel]]).sort_values("n_selected")
+        if len(line) <= len(k0):
+            continue
+        kw = (
+            {"yerr": line["rmse_se"].fillna(0), "capsize": 3, "elinewidth": 1}
+            if sel == "dtw"
+            else {}
+        )
+        ax.errorbar(
+            line["n_selected"],
+            line["rmse_mean"],
+            color=SELECTOR_COLOURS[sel],
+            lw=2,
+            marker="o",
+            ms=5,
+            label=f"{sel}" + (" (±1 se)" if sel == "dtw" else ""),
+            **kw,
+        )
+    for sel in ("same_group", "target_only", "all"):
+        p = single[single.selector == sel]
+        if len(p):
+            ax.plot(
+                p["n_selected"],
+                p["rmse_mean"],
+                ls="none",
+                marker="D",
+                ms=8,
+                mec="white",
+                mew=1.5,
+                color=SELECTOR_COLOURS[sel],
+                label=sel,
+                zorder=5,
+            )
+    ar = o["ar_rmse"].dropna()
+    if len(ar):
+        ax.axhline(
+            float(ar.iloc[0]),
+            color=TEXT,
+            ls="--",
+            lw=1.1,
+            label=f"AR benchmark ({float(ar.iloc[0]):.4g})",
+        )
+    n_sel = primary.get("n_selected", {})
+    for key, style, name in (("best_k", "-", "best k"), ("cutoff_1se", ":", "1-se cutoff")):
+        k = primary.get(key)
+        if k is not None and k in n_sel:
+            ax.axvline(n_sel[k], color=TEXT2, ls=style, lw=1.1, label=f"{name} (k={k})")
+    ax.set_xscale("symlog", linthresh=1)
+    ticks = sorted({float(v) for v in o["n_selected"].dropna()})
+    ax.set_xticks(ticks, [str(int(t)) for t in ticks], fontsize=8)
+    ax.set_xlabel(
+        "k = number of extra series (symlog scale; k=0 is the target alone)",
+        color=TEXT,
+        fontsize=10,
+    )
+    ax.set_ylabel("test RMSE, mean over seeds", color=TEXT, fontsize=10)
+    ax.set_title(f"{target}: test RMSE vs k", color=TEXT, fontsize=12, loc="left")
+    ax.legend(frameon=False, fontsize=8, loc="best")
+    fig.tight_layout()
+    fig.savefig(path_out, dpi=150, bbox_inches="tight")
+    plt.close(fig)

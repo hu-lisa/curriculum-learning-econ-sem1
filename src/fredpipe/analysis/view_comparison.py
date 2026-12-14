@@ -114,7 +114,8 @@ def cutoff_comparison(summaries: dict[str, dict]) -> pd.DataFrame:
                 {
                     "experiment": exp,
                     "period": r["period"],
-                    **{k: r.get(k) for k in F4_KEYS},
+                    # None = no k qualifies (e.g. no DM test significant after Holm)
+                    **{k: "none" if r.get(k) is None else r.get(k) for k in F4_KEYS},
                     "best_rmse_mean": r.get("best_rmse_mean"),
                     "best_rmse_se": r.get("best_rmse_se"),
                 }

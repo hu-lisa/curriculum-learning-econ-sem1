@@ -89,3 +89,13 @@ def test_end_to_end_on_fabricated_outputs(tmp_path):
     with pytest.raises(FileNotFoundError, match="--v1-q2"):
         vc.run_view_comparison("v1", "v1t", tmp_path, out)
     vc.run_view_comparison("v1", "v1t", tmp_path, out, v1_q2=tmp_path / "analysis/q2/old_name")
+
+
+def test_cutoff_comparison_writes_none_for_an_empty_f4_value():
+    row = {"period": "overall", "best_k": "1", "cutoff_1se": "3", "detrimental_from": None,
+           "dtw_stops_beating_random": "5"}  # fmt: skip
+    cc = vc.cutoff_comparison(
+        {"x": {"primary": row, "secondary": {**row, "period": "covid_excluded"}}}
+    )
+    assert list(cc["detrimental_from"]) == ["none", "none"]
+    assert list(cc["best_k"]) == ["1", "1"]

@@ -114,7 +114,7 @@ def test_role_model_compatibility():
                 dataset={"role": "covariates"},
             )
         )
-    with pytest.raises(ConfigError, match="no model"):
+    with pytest.raises(ConfigError, match="has a model"):
         config_from_dict(_exp(model={"name": "NotAModel"}))
     with pytest.raises(ConfigError, match="horizons"):
         config_from_dict(_exp(dataset={"horizons": [1, 3]}))

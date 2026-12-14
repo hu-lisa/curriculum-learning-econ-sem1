@@ -524,12 +524,19 @@ def resolve_model_name(name: str, role: str) -> str:
 
 
 def model_classes(name: str) -> tuple[type, type]:
-    """Import ``basicts.models.<name>`` and return ``(ModelClass, ModelConfigClass)``."""
+    """``(ModelClass, ModelConfigClass)`` for ``model.name``: fredpipe's own models
+    (:mod:`fredpipe.models`, e.g. ``SmallMLP``) first, then ``basicts.models.<name>``."""
+    from fredpipe.models import MODELS
+
+    if name in MODELS:
+        return MODELS[name]
     try:
         mod = importlib.import_module(f"basicts.models.{name}")
         return getattr(mod, name), getattr(mod, f"{name}Config")
     except (ImportError, AttributeError) as e:
-        raise ConfigError(f"model.name: basicts.models has no model {name!r}") from e
+        raise ConfigError(
+            f"model.name: neither fredpipe.models nor basicts.models has a model {name!r}"
+        ) from e
 
 
 def effective_model_params(name: str, params: dict[str, Any], input_len: int) -> dict[str, Any]:
@@ -545,7 +552,9 @@ def check_model_role(name: str, params: dict[str, Any], role: str, input_len: in
 
     - Every key in ``params`` must be a field of ``<Model>Config``; fredpipe sets input_len,
       output_len and num_features itself.
-    - ``pooled``: weights must be shared across channels, so any ``individual`` flag must be False.
+    - ``pooled``: weights must be shared across channels, so any ``individual`` flag must be
+      False. fredpipe's channel-independent models (``fredpipe.models.CHANNEL_INDEPENDENT``,
+      e.g. SmallMLP) share weights by construction.
     - TimeXer: ``patch_len`` must not exceed ``input_len``.
     """
     _, cfg_cls = model_classes(name)
@@ -561,6 +570,14 @@ def check_model_role(name: str, params: dict[str, Any], role: str, input_len: in
         raise ConfigError(f"model.params.{clash[0]} is set by fredpipe; remove it")
     if role == "pooled" and "individual" in fields and bool(params.get("individual", False)):
         raise ConfigError(f"role=pooled needs shared weights: {name} must have individual=False")
+    from fredpipe.models import MODELS
+
+    if name in MODELS:  # fredpipe models validate their params at construction: fail at load
+        model_cls, _ = MODELS[name]
+        try:
+            model_cls(cfg_cls(input_len=input_len, output_len=1, num_features=1, **params))
+        except (TypeError, ValueError) as e:
+            raise ConfigError(f"model.params for {name}: {e}") from e
     eff = effective_model_params(name, params, input_len)
     if "patch_len" in eff and int(eff["patch_len"]) > input_len:
         raise ConfigError(f"{name}: patch_len={eff['patch_len']} exceeds input_len={input_len}")

@@ -57,6 +57,9 @@
 │   ├── build/
 │   │   ├── basicts_dataset.py    # write npy files + meta.json
 │   │   └── basicts_config.py     # build BasicTSForecastingConfig; target-only metrics/loss
+│   ├── models/
+│   │   ├── __init__.py           # MODELS registry (looked up before basicts.models); CHANNEL_INDEPENDENT
+│   │   └── small_mlp.py          # SmallMLP + SmallMLPConfig: channel-independent MLP (BasicTS conventions)
 │   ├── train/
 │   │   └── run_one.py            # train + test one run via BasicTSLauncher
 │   ├── evaluate/
@@ -147,7 +150,7 @@ dataset:
   input_len: 12                        # sweepable
   horizons: [1]
 model:
-  name: DLinear                        # any basicts.models class; sweepable
+  name: DLinear                        # a fredpipe.models class (SmallMLP) or any basicts.models class; sweepable
   params: {}                           # passed to <Model>Config
 training:
   epochs: 300
@@ -298,7 +301,8 @@ class BaseSelector(ABC):
 - **Timestamps:** `*_timestamps.npy` hold month-of-year and year features (BasicTS layout).
 - **`meta.json`:** columns, the dates for every row of each split, role, input_len, horizons, and the target column index (0).
 - **Role:**
-  - `pooled`: all columns are channels, and the model must share weights across them. For DLinear the build asserts `individual=False`, and similar flags on other models get the same check where they exist.
+  - `pooled`: all columns are channels, and the model must share weights across them. For DLinear the build asserts `individual=False`, and similar flags on other models get the same check where they exist. fredpipe's own models in `fredpipe.models.CHANNEL_INDEPENDENT` (SmallMLP) share weights by construction.
+- **Model lookup:** `model.name` is looked up in `fredpipe.models.MODELS` first, then as `basicts.models.<name>`. **SmallMLP** (`fredpipe/models/small_mlp.py`) follows the DLinear template (`forward(inputs)`: `[batch, input_len, num_features]` → `[batch, output_len, num_features]`). Each series' `input_len` values go through `num_layers` hidden layers of `hidden_size` units with `activation` (and `dropout`), then a linear layer to `output_len`, with the same weights for every series. Config fields and defaults: `hidden_size=32, num_layers=1, activation="relu", dropout=0.0`. 12 → 32 → 1 has 449 parameters for any number of series.
   - `covariates`: all columns are passed as channels, but loss and metrics use column 0 only. The default model for this role is `TimeXer`.
 
 ### 3.6 BasicTS config build

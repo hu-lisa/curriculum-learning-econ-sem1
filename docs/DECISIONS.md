@@ -52,6 +52,9 @@ Checked in the installed source (`basicts==1.1.0`, `easy-torch==1.3.3`, `torch` 
 - **`--force` also recomputes cached selections**, and artifacts are rewritten whenever the selection changes. Since the cache key and run ids include the selector's source hash (below), `--force` is needed only after editing code outside the selector's own files. Test in `test_smoke_end_to_end.py`.
 - **`horizons` must be `[1]`** (F49 is Later). Other values raise a clear error.
 
+- **fredpipe's own models live in `fredpipe.models`** (a `MODELS` dict of name → `(Model, Config)`), looked up before `basicts.models`. This lets a custom model follow BasicTS's conventions without editing the installed package. `CHANNEL_INDEPENDENT` lists models whose weights are shared by construction; the `pooled` role accepts them. Their params are validated at config load by building the model once, so a bad `activation` fails before the sweep starts.
+- **SmallMLP (DTW experiment, design G1):** `nn.Sequential` of `num_layers` × (Linear → activation → Dropout if > 0), then Linear to `output_len`, applied to every series with the same weights. `num_layers` must be ≥ 1, `activation` is one of relu | gelu | tanh, and `dropout` is in [0, 1). The defaults (32 / 1 / relu / 0.0) give 12 → 32 → 1, i.e. 449 parameters. `ROLE_DEFAULT_MODEL` is unchanged (DLinear for `auto`): the DTW experiment names SmallMLP explicitly. Tests: `tests/test_small_mlp.py` (shapes, 449 parameters, permutation equivariance, parameter count independent of `num_features`, a 3-epoch pipeline run).
+
 **Selection**
 - **The cutoff with `k` longer than a ranking** skips the run with a warning, as SPEC says. For `random_k` and full rankings, `k=all` equals the whole pool.
 - **The selection cache pickles the fitted selector for `derived` kinds** next to the JSON. `transform()` needs the fitted state when a later run hits the cache.

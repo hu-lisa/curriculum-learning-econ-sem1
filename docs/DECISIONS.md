@@ -144,6 +144,10 @@ Choices made while building the DTW experiment. The design file itself is frozen
 - **`dm_test` gained `alternative`** (`two-sided` default, `greater`, `less`); existing callers are unchanged. Test: `test_one_sided_dm_halves_the_two_sided_p`.
 - **Runs without `predictions.csv` are listed, not fatal**: each setting reports its seed count. Folders of runs not in `run_list.csv` are never read.
 
+## DTW experiment v1t (docs/experiments/dtw-v1t.md)
+
+- **2026-12-14: follow-up experiment v1t, with one change from v1: D1 `dtw.view: levels` → `transformed`.** The design note `docs/experiments/dtw-v1t.md` was written after the v1 test results were viewed and before any v1t run. It records the reason, what the transformed view is, the predictions, and the rule that the v1 vs v1t comparison is exploratory (tables and plots only, no new significance claims). The F4 and H5–H7 rules apply unchanged within v1t. The config `configs/experiments/dtw_v1t_q2_indpro.yaml` differs from v1's only in `name` and `selection.params.dtw.view` (`tests/test_dtw_v1t_config.py`). v1 (`dtw-v1.md`, `dtw_v1_q2_indpro.yaml`) is not edited. v1t keeps every selector, so its outputs are self-contained, and nothing is reused from v1. Non-DTW runs get the same run ids as in v1, because a run's id includes only its own selector's params. They are stored under `runs/dtw_v1t_q2_indpro/`, though, and `results.parquet` is keyed by (experiment, run_id), so they are trained again and v1's rows are untouched.
+
 ## Proposed spec changes
 
 - **A longer test window for recession claims.** Two recession months cannot support a claim either way.

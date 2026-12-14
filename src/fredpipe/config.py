@@ -687,7 +687,7 @@ def expand_runs(
     cfg: ExperimentConfig,
     vintage_sha: str,
     metadata_sha: str,
-    selection_sizes: dict[str, list[int]] | None = None,
+    selection_sizes: dict[str, list[int | str]] | None = None,
 ) -> list[RunSpec]:
     """Expand the sweep into one :class:`RunSpec` per run (SPEC.md §4).
 
@@ -719,15 +719,19 @@ def expand_runs(
             sparams = cfg.selection.params_for(sel)
             n_draws = sparams.get("n_draws")
             draws: list[int | None] = list(range(int(n_draws))) if n_draws else [None]
-            extra_ks: set[int] = set()
+            extra_ks: set[int | str] = set()
             if kind == "ranking" and top_k:
                 swept = [k for k in cfg.selection.cutoff.k if not (share_k0 and k == 0)]
                 if sel == RANDOM_K_SELECTOR:
                     have = {k for k in swept if isinstance(k, int)}
                     sizes = (selection_sizes or {}).get(target, [])
-                    extra_ks = {n for n in sizes if n > 0} - have
-                ints = sorted({k for k in swept if isinstance(k, int)} | extra_ks)
-                ks: list[int | str | None] = ints + (["all"] if "all" in swept else [])
+                    have_all = "all" in swept
+                    extra_ks = {n for n in sizes if n == "all" or n > 0} - have
+                    if have_all:
+                        extra_ks.discard("all")
+                ints = sorted({k for k in swept if isinstance(k, int)} | (extra_ks - {"all"}))
+                want_all = "all" in swept or "all" in extra_ks
+                ks: list[int | str | None] = ints + (["all"] if want_all else [])
                 note = "k=0 shared: see target_only" if share_k0 else ""
             elif kind == "ranking":
                 ks = [None]

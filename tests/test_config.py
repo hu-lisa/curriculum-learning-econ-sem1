@@ -201,6 +201,24 @@ def test_random_k_also_runs_at_each_subset_and_derived_size():
     assert not needs_selection_sizes(config_from_dict(e))
 
 
+def test_random_k_at_the_whole_pool_size_is_k_all_not_a_duplicate():
+    """The ``all`` selector's size is the whole pool, reported as "all" by stages.selection_sizes:
+    it must map onto random-k's k=all (one run, not an extra numeric k with the same columns)."""
+    e = _exp()
+    e["selection"]["selector"] = ["random_k", "toy_rank", "all"]
+    e["selection"]["params"] = {"random_k": {"n_draws": 1}}
+    t = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64,
+                              selection_sizes={"INDPRO": [2, "all"]}))
+    rk = t[(t.selector == "random_k") & (t.seed == 0)]
+    assert list(rk["k"]) == [2, "all"]  # "all" swept already: no duplicate
+    e["selection"]["cutoff"]["k"] = [0, 1]
+    t = run_table(expand_runs(config_from_dict(e), "a" * 64, "b" * 64,
+                              selection_sizes={"INDPRO": [2, "all"]}))
+    rk = t[(t.selector == "random_k") & (t.seed == 0)]
+    assert list(rk["k"]) == [1, 2, "all"]  # not swept: added at the subset size
+    assert (rk[rk["k"].astype(str) == "all"]["note"] == "random-k at a subset/derived size").all()
+
+
 def test_editing_a_selector_gives_its_runs_new_ids(monkeypatch):
     """Finished runs are skipped by run id, so a selector's code must be part of the id:
     otherwise its old results would be reused after an edit."""

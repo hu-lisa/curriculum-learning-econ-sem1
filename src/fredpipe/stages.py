@@ -194,13 +194,14 @@ def run_selection(
 
 def selection_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCache) -> dict:
     """Number of extra columns of every subset and derived selection, per target:
-    ``{target: [n, ...]}`` (sorted, unique).
+    ``{target: [n, ...]}`` (sorted, unique). A size equal to the whole candidate pool is reported
+    as ``"all"``, so it maps onto random-k's k=all instead of a duplicate numeric k.
 
     Used by the run planner to add random-k runs at each of these sizes. Builds each target's
     panel in memory and runs (or loads from the cache) the subset and derived selectors; nothing
     else is written.
     """
-    sizes: dict[str, list[int]] = {}
+    sizes: dict[str, list[int | str]] = {}
     sized = [
         s
         for s in cfg.selection.selector
@@ -210,7 +211,8 @@ def selection_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCa
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             panel, _ = build_panel(vintage, metadata, cfg.data, cfg.cleaning, target)
-        found: set[int] = set()
+        found: set[int | str] = set()
+        n_pool = len(panel.candidates)
         for sel in sized:
             params = cfg.selection.params_for(sel)
             n_draws = params.get("n_draws")
@@ -225,8 +227,9 @@ def selection_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCa
                     vintage_sha=vintage.sha256,
                     cache=cache,
                 )
-                found.add(len(out.result.selected))
-        sizes[target] = sorted(found)
+                n = len(out.result.selected)
+                found.add("all" if n == n_pool else n)  # the whole pool is k=all
+        sizes[target] = sorted(x for x in found if x != "all") + (["all"] if "all" in found else [])
     return sizes
 
 

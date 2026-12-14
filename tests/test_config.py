@@ -14,7 +14,7 @@ from fredpipe.config import (
     config_from_dict,
     expand_runs,
     load_config,
-    needs_subset_sizes,
+    needs_selection_sizes,
     ratios_to_dates,
     run_table,
 )
@@ -114,7 +114,7 @@ def test_role_model_compatibility():
                 dataset={"role": "covariates"},
             )
         )
-    with pytest.raises(ConfigError, match="no model"):
+    with pytest.raises(ConfigError, match="has a model"):
         config_from_dict(_exp(model={"name": "NotAModel"}))
     with pytest.raises(ConfigError, match="horizons"):
         config_from_dict(_exp(dataset={"horizons": [1, 3]}))
@@ -184,19 +184,61 @@ def test_k0_runs_once_per_target_for_all_ranking_selectors():
     assert set(t3.selector) == {"toy_rank"}
 
 
-def test_random_k_also_runs_at_each_subset_size():
+def test_random_k_also_runs_at_each_subset_and_derived_size():
     e = _exp()
     e["selection"]["selector"] = ["random_k", "toy_rank", "same_group"]
     e["selection"]["params"] = {"random_k": {"n_draws": 2}}
     cfg = config_from_dict(e)
-    assert needs_subset_sizes(cfg)
-    t = run_table(expand_runs(cfg, "a" * 64, "b" * 64, subset_sizes={"INDPRO": [0, 2, 7]}))
+    assert needs_selection_sizes(cfg)
+    t = run_table(expand_runs(cfg, "a" * 64, "b" * 64, selection_sizes={"INDPRO": [0, 2, 7]}))
     rk = t[t.selector == "random_k"]
     assert list(rk[(rk.draw == 0) & (rk.seed == 0)]["k"]) == [2, 7, "all"]  # 0 shared, 2 swept
-    assert (rk[rk["k"].astype(str) == "7"]["note"] == "random-k at a subset's size").all()
+    assert (rk[rk["k"].astype(str) == "7"]["note"] == "random-k at a subset/derived size").all()
     assert set(t[t.selector == "toy_rank"]["k"]) == {2, "all"}  # only random_k gets sizes
+    e["selection"]["selector"] = ["random_k", "toy_rank", "example_pc1"]  # derived counts too
+    assert needs_selection_sizes(config_from_dict(e))
     e["selection"]["selector"] = ["random_k", "toy_rank"]
-    assert not needs_subset_sizes(config_from_dict(e))
+    assert not needs_selection_sizes(config_from_dict(e))
+
+
+def test_random_k_at_the_whole_pool_size_is_k_all_not_a_duplicate():
+    """The ``all`` selector's size is the whole pool, reported as "all" by stages.selection_sizes:
+    it must map onto random-k's k=all (one run, not an extra numeric k with the same columns)."""
+    e = _exp()
+    e["selection"]["selector"] = ["random_k", "toy_rank", "all"]
+    e["selection"]["params"] = {"random_k": {"n_draws": 1}}
+    t = run_table(
+        expand_runs(config_from_dict(e), "a" * 64, "b" * 64, selection_sizes={"INDPRO": [2, "all"]})
+    )
+    rk = t[(t.selector == "random_k") & (t.seed == 0)]
+    assert list(rk["k"]) == [2, "all"]  # "all" swept already: no duplicate
+    e["selection"]["cutoff"]["k"] = [0, 1]
+    t = run_table(
+        expand_runs(config_from_dict(e), "a" * 64, "b" * 64, selection_sizes={"INDPRO": [2, "all"]})
+    )
+    rk = t[(t.selector == "random_k") & (t.seed == 0)]
+    assert list(rk["k"]) == [1, 2, "all"]  # not swept: added at the subset size
+    assert (rk[rk["k"].astype(str) == "all"]["note"] == "random-k at a subset/derived size").all()
+
+
+def test_editing_a_selector_gives_its_runs_new_ids(monkeypatch):
+    """Finished runs are skipped by run id, so a selector's code must be part of the id:
+    otherwise its old results would be reused after an edit."""
+    import fredpipe.selection.cache as cache_mod
+
+    e = _exp()
+    e["selection"]["selector"] = ["toy_rank", "same_group"]
+    cfg = config_from_dict(e)
+    before = {r.run_id: r.selector for r in expand_runs(cfg, "a" * 64, "b" * 64)}
+    real = cache_mod.selector_source_hash
+    monkeypatch.setattr(
+        cache_mod,
+        "selector_source_hash",
+        lambda cls: "edited" if cls.name == "toy_rank" else real(cls),
+    )
+    after = {r.run_id: r.selector for r in expand_runs(cfg, "a" * 64, "b" * 64)}
+    changed = {sel for rid, sel in after.items() if rid not in before}
+    assert changed == {"toy_rank"}  # only the edited selector's runs get new ids
 
 
 @pytest.mark.parametrize("name", ["smoke_test", "dtw_indpro_k_sweep"])
@@ -205,3 +247,22 @@ def test_shipped_experiment_yamls_load(name):
     cfg = load_config(path)
     assert cfg.name == name
     assert yaml.safe_load(path.read_text())["name"] == name
+
+
+def test_stop_metric_default_validation_and_run_identity():
+    """training.stop_metric: mae (default) | mse. The default stays out of the run identity, so
+    configs written before the setting keep their run ids; mse gives new ids."""
+    from fredpipe.build.basicts_config import target_metric_name
+
+    cfg = config_from_dict(_exp())
+    assert cfg.training.stop_metric == "mae" and target_metric_name("mae") == "MAE_target"
+    run = expand_runs(cfg, "a" * 64, "b" * 64)[0]
+    assert "stop_metric" not in run.resolved["training"]
+    e = _exp(training={"stop_metric": "mse"})
+    cfg_mse = config_from_dict(e)
+    assert cfg_mse.training.stop_metric == "mse" and target_metric_name("mse") == "MSE_target"
+    run_mse = expand_runs(cfg_mse, "a" * 64, "b" * 64)[0]
+    assert run_mse.resolved["training"]["stop_metric"] == "mse"
+    assert run_mse.run_id != run.run_id
+    with pytest.raises(ConfigError, match="stop_metric must be mae or mse"):
+        config_from_dict(_exp(training={"stop_metric": "rmse"}))

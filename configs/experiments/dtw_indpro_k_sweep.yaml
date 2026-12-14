@@ -13,7 +13,8 @@ cleaning:
   outliers: iqr10
   missing: ffill
   max_missing_train: 0.10
-  require_full_test: true
+  max_carry_months: 12
+  drop_if_missing_after_train: false
 selection:
   selector: [dtw, random_k, correlation, same_group]
   params:

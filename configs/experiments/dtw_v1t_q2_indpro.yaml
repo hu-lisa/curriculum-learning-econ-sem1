@@ -1,0 +1,59 @@
+# DTW experiment v1t, Q2: DTW on the transformed view (design: docs/experiments/dtw-v1t.md).
+# A copy of dtw_v1_q2_indpro.yaml with one design change, D1 dtw.view: levels -> transformed.
+# Every other value and its design-row comment is as in v1 (docs/experiments/dtw-v1.md);
+# tests/test_dtw_v1t_config.py checks that the two parsed configs differ only in name and D1.
+# Q1 (scripts/q1_group_alignment.py) reuses this file's data, cleaning and dtw settings.
+name: dtw_v1t_q2_indpro
+data:
+  vintage: data/raw/fred-md-2026-11.csv   # B1
+  targets: [INDPRO]                        # A2
+  candidates: {rule: all}                  # B7
+  start: 1960-01                           # B2
+  end: 2024-12                             # B3-B5 (test 2008-2024)
+  train_end: 1999-12                       # B3-B5 (train 1960-1999)
+  val_end: 2007-12                         # B3-B5 (val 2000-2007)
+  split_ratios: null                       # B6 (dates, not ratios)
+cleaning:
+  outliers: iqr10                          # C1 (inputs only; scoring uses published values)
+  missing: ffill                           # C2
+  max_missing_train: 0.10                  # C3
+  max_carry_months: 12                     # C4
+  drop_if_missing_after_train: false       # C5
+selection:
+  selector: [dtw, random_k, correlation, same_group, target_only, all]   # F5
+  params:
+    dtw:
+      view: transformed                    # D1 changed in dtw-v1t.md (v1: levels)
+      distance: franses_wiemann            # D2
+      fw_mode: diff                        # D3
+      fw_weights: {local: 1.0, global: 1.0}  # D4
+      scaling: znorm                       # D5
+      window: 12                           # D7
+      normalize: n_plus_m                  # D8
+      lookback_years: null                 # D9 (whole training period)
+    random_k: {n_draws: 20}                # F6
+    correlation: {view: transformed, absolute: true}   # E5 / F5 (Pearson on transformed data)
+  cutoff:
+    type: top_k                            # F1
+    k: [0, 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 60, 80, all]   # F2
+dataset:
+  role: pooled                             # A3
+  input_len: 12                            # G3
+  horizons: [1]                            # G4
+model:
+  name: SmallMLP                           # G1 (12 -> 32 ReLU -> 1, shared across series)
+  params: {}                               # G1 defaults: hidden_size 32, num_layers 1, relu
+training:
+  epochs: 300                              # G5
+  patience: 30                             # G5 / G10 (early stopping on INDPRO validation)
+  batch_size: 64                           # G6
+  lr: 0.001                                # G7 (fixed)
+  weight_decay: 0.0005                     # G8
+  loss: mse                                # G9
+  device: auto
+  stop_metric: mse                         # G10 clarified 2026-12-14 (DECISIONS.md): best epoch by val MSE on INDPRO
+evaluation:
+  benchmarks: [random_walk, mean, ar]      # H2-H3
+  ar_order: bic                            # H2-H3
+  subperiods: nber                         # H4 (COVID exclusion is in scripts/q2_cutoff_analysis.py)
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]      # G11

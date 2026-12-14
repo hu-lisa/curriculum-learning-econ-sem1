@@ -16,7 +16,7 @@ from fredpipe.config import (
     RunSpec,
     expand_runs,
     load_config,
-    needs_subset_sizes,
+    needs_selection_sizes,
     run_table,
 )
 from fredpipe.utils.hashing import sha256_file
@@ -58,9 +58,9 @@ def plan_experiment(
     """Checksum the inputs and expand the sweep. With ``require_data=False`` a missing vintage is
     allowed (dry run): run ids then carry the provisional checksum ``"missing"``.
 
-    When random_k is swept next to subset selectors, the subset selections are computed (or
-    read from the selection cache under ``outputs_root``) to learn their sizes, because the
-    planner adds random-k runs at each subset's size.
+    When random_k is swept next to subset or derived selectors, those selections are computed
+    (or read from the selection cache under ``outputs_root``) to learn their sizes, because the
+    planner adds random-k runs at each of those sizes.
     """
     vpath, mpath = cfg.data.vintage_path, cfg.data.metadata_path
     if vpath.exists():
@@ -72,21 +72,21 @@ def plan_experiment(
         vsha = MISSING_SHA
     msha = sha256_file(mpath) if mpath.exists() else MISSING_SHA
     sizes = None
-    if needs_subset_sizes(cfg):
+    if needs_selection_sizes(cfg):
         if vsha == MISSING_SHA:
-            log.warning("vintage missing: random-k runs at subset sizes are not listed")
+            log.warning("vintage missing: random-k runs at subset/derived sizes are not listed")
         else:
             from fredpipe import stages
             from fredpipe.data.load import load_metadata, load_vintage
             from fredpipe.selection.cache import SelectionCache
 
-            sizes = stages.subset_sizes(
+            sizes = stages.selection_sizes(
                 cfg,
                 load_vintage(vpath),
                 load_metadata(mpath),
                 SelectionCache(Path(outputs_root) / "cache" / "selection"),
             )
-    runs = expand_runs(cfg, vsha, msha, subset_sizes=sizes)
+    runs = expand_runs(cfg, vsha, msha, selection_sizes=sizes)
     return Plan(cfg=cfg, runs=runs, vintage_sha=vsha, metadata_sha=msha)
 
 

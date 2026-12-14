@@ -100,7 +100,8 @@ class CleaningConfig:
     outliers: str = "iqr10"
     missing: str = "ffill"
     max_missing_train: float = 0.10
-    require_full_test: bool = True
+    max_carry_months: int = 12
+    drop_if_missing_after_train: bool = False
 
 
 @dataclass(frozen=True)
@@ -156,6 +157,7 @@ class TrainingConfig:
     weight_decay: float = 5e-4
     loss: str = "mae"
     device: str = "auto"
+    stop_metric: str = "mae"  # early stopping / best checkpoint: val MAE or MSE on the target
 
 
 @dataclass(frozen=True)
@@ -258,12 +260,28 @@ def load_config(path: str | Path, defaults_path: str | Path | None = None) -> Ex
     return config_from_dict(exp, defaults)
 
 
+RENAMED_KEYS = {
+    ("cleaning", "require_full_test"): (
+        "cleaning.require_full_test was removed: it used val/test months to choose the pool. "
+        "The opt-in replacement is cleaning.drop_if_missing_after_train (default false), which "
+        "uses post-training information; by default the pool is decided from training months only"
+    ),
+}
+
+
+def _check_renamed(exp: dict[str, Any]) -> None:
+    for (section, key), msg in RENAMED_KEYS.items():
+        if isinstance(exp.get(section), dict) and key in exp[section]:
+            raise ConfigError(msg)
+
+
 def config_from_dict(
     exp: dict[str, Any], defaults: dict[str, Any] | None = None
 ) -> ExperimentConfig:
     """Merge an experiment dict over ``defaults`` (default: configs/defaults.yaml) and validate."""
     if defaults is None:
         defaults = _read_yaml(DEFAULTS_PATH)
+    _check_renamed(exp)
     _check_unknown(exp, defaults)
     merged = deep_merge(defaults, exp)
     return _build(merged)
@@ -361,7 +379,8 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         outliers=cl["outliers"],
         missing=cl["missing"],
         max_missing_train=float(cl["max_missing_train"]),
-        require_full_test=bool(cl["require_full_test"]),
+        max_carry_months=int(cl["max_carry_months"]),
+        drop_if_missing_after_train=bool(cl["drop_if_missing_after_train"]),
     )
     if cleaning.outliers not in ("iqr10", "none"):
         raise ConfigError("cleaning.outliers must be iqr10 or none")
@@ -369,6 +388,8 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         raise ConfigError("cleaning.missing must be ffill or drop_rows")
     if not 0 <= cleaning.max_missing_train < 1:
         raise ConfigError("cleaning.max_missing_train must be in [0, 1)")
+    if cleaning.max_carry_months < 0:
+        raise ConfigError("cleaning.max_carry_months must be >= 0")
 
     # ---- selection
     s = m["selection"]
@@ -429,11 +450,14 @@ def _build(m: dict[str, Any]) -> ExperimentConfig:
         weight_decay=float(t["weight_decay"]),
         loss=str(t["loss"]),
         device=str(t["device"]),
+        stop_metric=str(t["stop_metric"]),
     )
     if training.epochs < 1 or training.patience < 1 or training.batch_size < 1:
         raise ConfigError("training.epochs, patience and batch_size must be >= 1")
     if training.loss not in ("mae", "mse"):
         raise ConfigError("training.loss must be mae or mse")
+    if training.stop_metric not in ("mae", "mse"):
+        raise ConfigError("training.stop_metric must be mae or mse")
     if not (training.device in ("auto", "cpu") or re.match(r"^cuda:\d+$", training.device)):
         raise ConfigError("training.device must be auto, cpu or cuda:<n>")
 
@@ -504,12 +528,19 @@ def resolve_model_name(name: str, role: str) -> str:
 
 
 def model_classes(name: str) -> tuple[type, type]:
-    """Import ``basicts.models.<name>`` and return ``(ModelClass, ModelConfigClass)``."""
+    """``(ModelClass, ModelConfigClass)`` for ``model.name``: fredpipe's own models
+    (:mod:`fredpipe.models`, e.g. ``SmallMLP``) first, then ``basicts.models.<name>``."""
+    from fredpipe.models import MODELS
+
+    if name in MODELS:
+        return MODELS[name]
     try:
         mod = importlib.import_module(f"basicts.models.{name}")
         return getattr(mod, name), getattr(mod, f"{name}Config")
     except (ImportError, AttributeError) as e:
-        raise ConfigError(f"model.name: basicts.models has no model {name!r}") from e
+        raise ConfigError(
+            f"model.name: neither fredpipe.models nor basicts.models has a model {name!r}"
+        ) from e
 
 
 def effective_model_params(name: str, params: dict[str, Any], input_len: int) -> dict[str, Any]:
@@ -525,7 +556,9 @@ def check_model_role(name: str, params: dict[str, Any], role: str, input_len: in
 
     - Every key in ``params`` must be a field of ``<Model>Config``; fredpipe sets input_len,
       output_len and num_features itself.
-    - ``pooled``: weights must be shared across channels, so any ``individual`` flag must be False.
+    - ``pooled``: weights must be shared across channels, so any ``individual`` flag must be
+      False. fredpipe's channel-independent models (``fredpipe.models.CHANNEL_INDEPENDENT``,
+      e.g. SmallMLP) share weights by construction.
     - TimeXer: ``patch_len`` must not exceed ``input_len``.
     """
     _, cfg_cls = model_classes(name)
@@ -541,6 +574,14 @@ def check_model_role(name: str, params: dict[str, Any], role: str, input_len: in
         raise ConfigError(f"model.params.{clash[0]} is set by fredpipe; remove it")
     if role == "pooled" and "individual" in fields and bool(params.get("individual", False)):
         raise ConfigError(f"role=pooled needs shared weights: {name} must have individual=False")
+    from fredpipe.models import MODELS
+
+    if name in MODELS:  # fredpipe models validate their params at construction: fail at load
+        model_cls, _ = MODELS[name]
+        try:
+            model_cls(cfg_cls(input_len=input_len, output_len=1, num_features=1, **params))
+        except (TypeError, ValueError) as e:
+            raise ConfigError(f"model.params for {name}: {e}") from e
     eff = effective_model_params(name, params, input_len)
     if "patch_len" in eff and int(eff["patch_len"]) > input_len:
         raise ConfigError(f"{name}: patch_len={eff['patch_len']} exceeds input_len={input_len}")
@@ -563,6 +604,15 @@ def _k_token(kind: str, cutoff: CutoffConfig, k: int | str | None) -> str:
     return f"k{k}"
 
 
+def _training_identity(training: TrainingConfig) -> dict[str, Any]:
+    """Training settings in the run identity. ``stop_metric`` enters only when it is not the
+    default ``mae``, so configs written before the setting existed keep their run ids."""
+    d = dataclasses.asdict(training)
+    if d["stop_metric"] == "mae":
+        del d["stop_metric"]
+    return d
+
+
 def resolved_run_config(
     cfg: ExperimentConfig,
     *,
@@ -581,8 +631,13 @@ def resolved_run_config(
 ) -> dict[str, Any]:
     """The fully resolved config of one run. Its SHA-256 gives ``hash8`` in the run id.
 
-    File paths are replaced by content checksums so the hash is the same on every machine.
+    File paths are replaced by content checksums so the hash is the same on every machine. The
+    selector's source hash is included, so editing a selector gives its runs new ids (they are
+    re-run instead of reused).
     """
+    from fredpipe.selection.cache import selector_source_hash
+    from fredpipe.selection.registry import get_selector
+
     d = cfg.data
     return {
         "data": {
@@ -599,6 +654,7 @@ def resolved_run_config(
         "cleaning": dataclasses.asdict(cfg.cleaning),
         "selection": {
             "selector": selector,
+            "source_sha256": selector_source_hash(get_selector(selector)),
             "kind": kind,
             "params": selector_params,
             "draw": draw,
@@ -616,26 +672,27 @@ def resolved_run_config(
             "name": model,
             "params": effective_model_params(model, cfg.model.params, input_len),
         },
-        "training": dataclasses.asdict(cfg.training),
+        "training": _training_identity(cfg.training),
         "evaluation": dataclasses.asdict(cfg.evaluation),
         "seed": seed,
     }
 
 
 SHARED_K0_SELECTOR = "target_only"  # runs k=0 once per target for every ranking selector
-RANDOM_K_SELECTOR = "random_k"  # also runs at each subset's size (equal-size comparison)
+RANDOM_K_SELECTOR = "random_k"  # also runs at each subset/derived size (equal-size comparison)
+SIZED_KINDS = ("subset", "derived")  # kinds whose size gets a matching random-k run
 
 
-def needs_subset_sizes(cfg: ExperimentConfig) -> bool:
-    """True when the run list depends on subset sizes: random_k is swept with top_k and at least
-    one subset selector is in the experiment."""
+def needs_selection_sizes(cfg: ExperimentConfig) -> bool:
+    """True when the run list depends on selection sizes: random_k is swept with top_k and at
+    least one subset or derived selector is in the experiment."""
     from fredpipe.selection.registry import get_selector
 
     sels = cfg.selection.selector
     return (
         cfg.selection.cutoff.type == "top_k"
         and RANDOM_K_SELECTOR in sels
-        and any(get_selector(s).output_kind == "subset" for s in sels if s != SHARED_K0_SELECTOR)
+        and any(get_selector(s).output_kind in SIZED_KINDS for s in sels if s != SHARED_K0_SELECTOR)
     )
 
 
@@ -643,7 +700,7 @@ def expand_runs(
     cfg: ExperimentConfig,
     vintage_sha: str,
     metadata_sha: str,
-    subset_sizes: dict[str, list[int]] | None = None,
+    selection_sizes: dict[str, list[int | str]] | None = None,
 ) -> list[RunSpec]:
     """Expand the sweep into one :class:`RunSpec` per run (SPEC.md §4).
 
@@ -655,9 +712,9 @@ def expand_runs(
 
     - k=0 (the target alone) is the same for every ranking selector, so it runs ONCE per target
       as the ``target_only`` baseline, which the report reuses as every ranking's k=0 point.
-    - ``random_k`` also runs at each size in ``subset_sizes[target]`` (sizes of the subset
-      selections, from :func:`fredpipe.stages.subset_sizes`), so every subset sits next to a
-      random-k band of the same size.
+    - ``random_k`` also runs at each size in ``selection_sizes[target]`` (number of extra columns
+      of every subset and derived selection, from :func:`fredpipe.stages.selection_sizes`), so
+      each of them sits next to a random-k band of the same size.
     """
     from fredpipe.selection.registry import get_selector
 
@@ -675,14 +732,19 @@ def expand_runs(
             sparams = cfg.selection.params_for(sel)
             n_draws = sparams.get("n_draws")
             draws: list[int | None] = list(range(int(n_draws))) if n_draws else [None]
-            extra_ks: set[int] = set()
+            extra_ks: set[int | str] = set()
             if kind == "ranking" and top_k:
                 swept = [k for k in cfg.selection.cutoff.k if not (share_k0 and k == 0)]
                 if sel == RANDOM_K_SELECTOR:
                     have = {k for k in swept if isinstance(k, int)}
-                    extra_ks = {n for n in (subset_sizes or {}).get(target, []) if n > 0} - have
-                ints = sorted({k for k in swept if isinstance(k, int)} | extra_ks)
-                ks: list[int | str | None] = ints + (["all"] if "all" in swept else [])
+                    sizes = (selection_sizes or {}).get(target, [])
+                    have_all = "all" in swept
+                    extra_ks = {n for n in sizes if n == "all" or n > 0} - have
+                    if have_all:
+                        extra_ks.discard("all")
+                ints = sorted({k for k in swept if isinstance(k, int)} | (extra_ks - {"all"}))
+                want_all = "all" in swept or "all" in extra_ks
+                ks: list[int | str | None] = ints + (["all"] if want_all else [])
                 note = "k=0 shared: see target_only" if share_k0 else ""
             elif kind == "ranking":
                 ks = [None]
@@ -735,7 +797,9 @@ def expand_runs(
                                         input_len=L,
                                         seed=seed,
                                         note=(
-                                            "random-k at a subset's size" if k in extra_ks else note
+                                            "random-k at a subset/derived size"
+                                            if k in extra_ks
+                                            else note
                                         ),
                                         resolved=resolved,
                                     )

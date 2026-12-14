@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from fredpipe.build.basicts_dataset import extra_columns
-from fredpipe.config import ExperimentConfig, RunSpec
+from fredpipe.config import SHARED_K0_SELECTOR, SIZED_KINDS, ExperimentConfig, RunSpec
 from fredpipe.data.load import load_metadata, load_recessions, load_vintage, recession_indicator
 from fredpipe.data.panel import Panel, build_panel, save_prepared
 from fredpipe.evaluate.benchmarks import benchmark_forecasts
@@ -192,21 +192,28 @@ def run_selection(
     return out
 
 
-def subset_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCache) -> dict:
-    """Sizes of every subset selection, per target: ``{target: [n, ...]}`` (sorted, unique).
+def selection_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCache) -> dict:
+    """Number of extra columns of every subset and derived selection, per target:
+    ``{target: [n, ...]}`` (sorted, unique). A size equal to the whole candidate pool is reported
+    as ``"all"``, so it maps onto random-k's k=all instead of a duplicate numeric k.
 
-    Used by the run planner to add random-k runs at each subset's size. Builds each target's
-    panel in memory and runs (or loads from the cache) the subset selectors; nothing else is
-    written.
+    Used by the run planner to add random-k runs at each of these sizes. Builds each target's
+    panel in memory and runs (or loads from the cache) the subset and derived selectors; nothing
+    else is written.
     """
-    sizes: dict[str, list[int]] = {}
-    subset_sels = [s for s in cfg.selection.selector if get_selector(s).output_kind == "subset"]
+    sizes: dict[str, list[int | str]] = {}
+    sized = [
+        s
+        for s in cfg.selection.selector
+        if s != SHARED_K0_SELECTOR and get_selector(s).output_kind in SIZED_KINDS
+    ]
     for target in cfg.data.targets:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             panel, _ = build_panel(vintage, metadata, cfg.data, cfg.cleaning, target)
-        found: set[int] = set()
-        for sel in subset_sels:
+        found: set[int | str] = set()
+        n_pool = len(panel.candidates)
+        for sel in sized:
             params = cfg.selection.params_for(sel)
             n_draws = params.get("n_draws")
             for draw in range(int(n_draws)) if n_draws else [None]:
@@ -220,8 +227,9 @@ def subset_sizes(cfg: ExperimentConfig, vintage, metadata, cache: SelectionCache
                     vintage_sha=vintage.sha256,
                     cache=cache,
                 )
-                found.add(len(out.result.selected))
-        sizes[target] = sorted(found)
+                n = len(out.result.selected)
+                found.add("all" if n == n_pool else n)  # the whole pool is k=all
+        sizes[target] = sorted(x for x in found if x != "all") + (["all"] if "all" in found else [])
     return sizes
 
 

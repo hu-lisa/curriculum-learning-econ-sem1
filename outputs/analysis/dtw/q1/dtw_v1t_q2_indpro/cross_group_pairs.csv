@@ -1,0 +1,17 @@
+series,series_description,series_group,neighbour,neighbour_description,neighbour_group,distance,dtw_avg_lag,mutual
+USFIRE,All Employees: Financial Activities,2,HOUST,Housing Starts: Total New Privately Owned,3,1.1871946157358437,-2.539404553415061,False
+M2REAL,Real M2 Money Stock,5,T1YFFM,1-Year Treasury C Minus FEDFUNDS,6,1.1946128362293218,3.924324324324324,False
+VIXCLSx,VIX,8,PERMITS,"New Private Housing Permits, South (SAAR)",3,1.3067744279239053,4.071428571428571,False
+CONSPI,Nonrevolving consumer credit to Personal Income,5,HOUST,Housing Starts: Total New Privately Owned,3,1.386070146455946,-0.8265486725663717,False
+CES1021000001,All Employees: Mining and Logging: Mining,2,HOUSTMW,"Housing Starts, Midwest",3,1.3922670335456282,3.5408695652173914,False
+S&P div yield,S&P’s Composite Common Stock: Dividend Yield,8,CP3Mx,3-Month AA Financial Commercial Paper Rate,6,1.4246743925989453,1.082116788321168,False
+CMRMTSPLx,Real Manu. and Trade Industries Sales,4,CUMFNS,Capacity Utilization: Manufacturing,1,1.5146880325537688,-1.6071428571428572,False
+OILPRICEx,"Crude Oil, spliced WTI and Cushing",7,EXJPUSx,Japan / U.S. Foreign Exchange Rate,6,1.5485892858795973,-1.3375,False
+AWOTMAN,Avg Weekly Overtime Hours : Manufacturing,2,IPFPNSS,IP: Final Products and Nonindustrial Supplies,1,1.5753533200541965,0.11985688729874776,False
+ISRATIOx,Total Business: Inventories to Sales Ratio,4,UNRATE,Civilian Unemployment Rate,2,1.5778410756247194,-0.9535714285714286,False
+AMDMNOx,New Orders for Durable Goods,4,IPFINAL,IP: Final Products (Market Group),1,1.5913991410038641,-1.099630996309963,False
+REALLN,Real Estate Loans at All Commercial Banks,5,CUSR0000SAC,CPI : Commodities,7,1.6538617152733044,2.187725631768953,False
+IPB51222S,IP: Residential Utilities,1,EXCAUSx,Canada / U.S. Foreign Exchange Rate,6,1.659844655859981,-1.8197879858657244,False
+BUSLOANS,Commercial and Industrial Loans,5,WPSID62,PPI: Crude Materials,7,1.6728794592616758,-3.445438282647585,False
+IPFUELS,IP: Fuels,1,USGOVT,All Employees: Government,2,1.6897703638982082,-1.3860294117647058,False
+INVEST,Securities in Bank Credit at All Commercial Banks,5,UEMP5TO14,Civilians Unemployed for 5-14 Weeks,2,1.719811282310409,-0.516994633273703,False

@@ -1,0 +1,13 @@
+mnemonic,role,source
+AWHMAN,leading,"Conference Board LEI: average weekly hours, manufacturing (approximate FRED-MD mapping)"
+CLAIMSx,leading,"Conference Board LEI: average weekly initial claims for unemployment insurance (approximate FRED-MD mapping; monthly)"
+ACOGNO,leading,"Conference Board LEI: manufacturers' new orders, consumer goods and materials (approximate FRED-MD mapping)"
+ANDENOx,leading,"Conference Board LEI: manufacturers' new orders, nondefense capital goods excl. aircraft (approximate FRED-MD mapping; includes aircraft)"
+PERMIT,leading,"Conference Board LEI: building permits, new private housing units (approximate FRED-MD mapping)"
+S&P 500,leading,"Conference Board LEI: stock prices, 500 common stocks (approximate FRED-MD mapping)"
+T10YFFM,leading,"Conference Board LEI: interest rate spread, 10-year Treasury less federal funds (approximate FRED-MD mapping)"
+UMCSENTx,leading,"Conference Board LEI: average consumer expectations for business conditions (approximate FRED-MD mapping; Michigan sentiment)"
+PAYEMS,coincident,"Conference Board CEI: employees on nonagricultural payrolls (approximate FRED-MD mapping)"
+W875RX1,coincident,"Conference Board CEI: personal income less transfer payments (approximate FRED-MD mapping)"
+INDPRO,coincident,"Conference Board CEI: industrial production (approximate FRED-MD mapping)"
+CMRMTSPLx,coincident,"Conference Board CEI: manufacturing and trade sales (approximate FRED-MD mapping)"

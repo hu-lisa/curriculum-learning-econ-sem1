@@ -277,6 +277,10 @@ class GroupMeansSelector(BaseSelector):
         return pd.DataFrame(new, index=transformed.index)
 ```
 
+A derived run records `k` as the number of new columns (here, one per group). When `random_k` is
+in the experiment, it also runs at that size, so the report can compare your columns with the
+same number of random series.
+
 Rules for `transform()`, all checked by the tests:
 - Return **exactly** the columns named in `selected`, with the same index as the input (every month).
 - **Causal:** the value at month t may only use data from months ≤ t. A month-by-month formula like
@@ -349,11 +353,12 @@ Where things go:
 - `outputs/reports/<experiment>/` holds `summary_by_selector_k.csv`, `error_vs_k_<target>.png`
   and `group_mix_<target>.png`.
 
-**Changed your selector's code?** Selections are cached under `outputs/cache/selection/`. The
-cache key includes your parameters, the data and a hash of your selector's source: your one file,
-or every `.py` file in your selector's folder. Editing your selector therefore recomputes its
-selection on the next run. Runs that already finished are still skipped, so add `--force` to
-retrain them, or to recompute after editing code outside your selector's files.
+**Changed your selector's code? Just rerun.** The pipeline hashes your selector's source (your
+one file, or every `.py` file in your selector's folder). The hash is part of the selection cache
+key (under `outputs/cache/selection/`) and of every run id. So after an edit, your selection is
+recomputed, your runs get new ids and are retrained, and the report uses only the new results.
+Other selectors' runs are untouched. Use `--force` only if you changed code outside your
+selector's files that it depends on.
 
 ## 11. Tests, and what to do when one fails
 

@@ -6,8 +6,16 @@ guarded by tests/test_basicts_contract.py:
 - ``metrics`` accepts ``(name, callable)``; the runner passes the callable the keys of the
   forward dict that match its parameter names (``prediction``, ``targets``, ``targets_mask``),
   tensors shaped [batch, time, series]. Meters are named ``val/<name>``.
-- ``target_metric="MAE_target"`` drives both the best checkpoint
-  (``<Model>_best_val_MAE_target.pt``) and ``EarlyStopping``, which reads ``val/{target_metric}``.
+- ``target_metric`` (``MAE_target`` or ``MSE_target``, from ``training.stop_metric``) drives both
+  the best checkpoint (``<Model>_best_val_<target_metric>.pt``) and ``EarlyStopping``, which reads
+  ``val/{target_metric}``.
+- Meters average per-batch metric values weighted by ``targets_mask.sum()`` (forecasting
+  taskflow ``get_weight``). With the default ``null_val=NaN`` and no NaN in our datasets (the
+  build rejects them) the mask is all ones, so the weight is batch x horizon x channels, i.e.
+  proportional to the batch size, and ``val/MSE_target`` equals the MSE over every validation
+  target value. A metric name is matched to a meter class by name (``METRIC_METER``): only
+  ``RMSE`` gets the root-of-mean-square meter, so ``val/RMSE_target`` is the batch-weighted mean
+  of per-batch RMSEs (logged for reference only, never used for stopping).
 - With ``rescale=True`` predictions and targets are inverse-transformed before metrics and
   before ``test_results`` are saved (real units); the loss is computed on the normalised scale.
 - The loss callable is rebuilt with ``types.FunctionType(fn.__code__, fn.__globals__)``: closures
@@ -29,7 +37,16 @@ from basicts.runners.callback import EarlyStopping
 
 from fredpipe.config import ExperimentConfig, RunSpec, effective_model_params, model_classes
 
-TARGET_METRIC = "MAE_target"
+STOP_METRICS = {"mae": "MAE_target", "mse": "MSE_target"}  # training.stop_metric -> meter name
+TARGET_METRIC = STOP_METRICS["mae"]  # the default
+
+
+def target_metric_name(stop_metric: str) -> str:
+    """BasicTS ``target_metric`` (meter and checkpoint name) for ``training.stop_metric``."""
+    try:
+        return STOP_METRICS[stop_metric]
+    except KeyError:
+        raise ValueError(f"stop_metric must be one of {sorted(STOP_METRICS)}") from None
 
 
 def mae_target(
@@ -38,6 +55,14 @@ def mae_target(
     """MAE on column 0 (the target) only."""
     m = targets_mask[..., 0:1].float()
     return (torch.abs(prediction[..., 0:1] - targets[..., 0:1]) * m).sum() / m.sum().clamp_min(1.0)
+
+
+def mse_target(
+    prediction: torch.Tensor, targets: torch.Tensor, targets_mask: torch.Tensor
+) -> torch.Tensor:
+    """MSE on column 0 (the target) only. The meter's batch-weighted mean is the true MSE."""
+    m = targets_mask[..., 0:1].float()
+    return (((prediction[..., 0:1] - targets[..., 0:1]) ** 2) * m).sum() / m.sum().clamp_min(1.0)
 
 
 def rmse_target(
@@ -118,8 +143,13 @@ def build_basicts_config(
         },
         rescale=True,
         norm_each_channel=True,
-        metrics=[("MAE_target", mae_target), ("RMSE_target", rmse_target), "MAE"],
-        target_metric=TARGET_METRIC,
+        metrics=[
+            ("MAE_target", mae_target),
+            ("MSE_target", mse_target),
+            ("RMSE_target", rmse_target),
+            "MAE",
+        ],
+        target_metric=target_metric_name(t.stop_metric),
         best_metric="min",
         loss=loss_for(cfg.dataset.role, t.loss),
         optimizer_params={"lr": t.lr, "weight_decay": t.weight_decay},

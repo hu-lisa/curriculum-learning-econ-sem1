@@ -1,0 +1,24 @@
+series,series_description,series_group,neighbour,neighbour_description,neighbour_group,distance,dtw_avg_lag,mutual
+BUSINVx,Total Business Inventories,4,DSERRG3M086SBEA,Personal Cons. Exp: Services,7,0.03441379775501297,-3.9761467889908255,False
+M2SL,M2 Money Stock,5,DSERRG3M086SBEA,Personal Cons. Exp: Services,7,0.040388733976226956,0.7844202898550725,False
+DPCERA3M086SBEA,Real personal consumption expenditures,4,RPI,Real Personal Income,1,0.04043478327181427,0.6897810218978102,False
+CPIMEDSL,CPI : Medical Care,7,INVEST,Securities in Bank Credit at All Commercial Banks,5,0.057173623748110615,-5.815939278937382,False
+RETAILx,Retail and Food Services Sales,4,CPIMEDSL,CPI : Medical Care,7,0.06143532637714716,-6.23062015503876,False
+CMRMTSPLx,Real Manu. and Trade Industries Sales,4,IPMANSICS,IP: Manufacturing (SIC),1,0.06194919855939935,-0.27155963302752295,False
+M1SL,M1 Money Stock,5,CPIMEDSL,CPI : Medical Care,7,0.06387954355713145,-5.975700934579439,False
+IPNMAT,IP: Nondurable Materials,1,USGOVT,All Employees: Government,2,0.08804554898600485,-4.851916376306621,True
+USGOVT,All Employees: Government,2,IPNMAT,IP: Nondurable Materials,1,0.08804554898600485,4.851916376306621,True
+AMDMUOx,Unfilled Orders for Durable Goods,4,DNDGRG3M086SBEA,Personal Cons. Exp: Nondurable goods,7,0.0944154707627956,-0.8411552346570397,False
+M2REAL,Real M2 Money Stock,5,IPNMAT,IP: Nondurable Materials,1,0.15130726499818592,-6.276672694394214,False
+USCONS,All Employees: Construction,2,IPMANSICS,IP: Manufacturing (SIC),1,0.16388251113437563,3.2369337979094075,False
+S&P 500,S&P’s Common Stock Price Index: Composite,8,DTCTHFNM,Total Consumer Loans and Leases Outstanding,5,0.22768371117635386,10.334685598377282,False
+IPFUELS,IP: Fuels,1,USGOVT,All Employees: Government,2,0.298896812330278,0.6673151750972762,False
+EXCAUSx,Canada / U.S. Foreign Exchange Rate,6,DTCOLNVHFNM,Consumer Motor Vehicle Loans Outstanding,5,0.37582167431150554,-5.839357429718875,False
+CONSPI,Nonrevolving consumer credit to Personal Income,5,EXJPUSx,Japan / U.S. Foreign Exchange Rate,6,0.4226029678359793,-2.1535508637236083,False
+CES1021000001,All Employees: Mining and Logging: Mining,2,S&P div yield,S&P’s Composite Common Stock: Dividend Yield,8,0.46991690087897736,-0.3377609108159393,True
+S&P div yield,S&P’s Composite Common Stock: Dividend Yield,8,CES1021000001,All Employees: Mining and Logging: Mining,2,0.46991690087897736,0.3377609108159393,True
+AWOTMAN,Avg Weekly Overtime Hours : Manufacturing,2,IPDCONGD,IP: Durable Consumer Goods,1,0.5267918155494282,-0.939622641509434,False
+HWIURATIO,Ratio of Help Wanted/No. Unemployed,2,CUMFNS,Capacity Utilization: Manufacturing,1,0.5295393590488253,4.534798534798535,True
+CUMFNS,Capacity Utilization: Manufacturing,1,HWIURATIO,Ratio of Help Wanted/No. Unemployed,2,0.5295393590488253,-4.534798534798535,True
+ISRATIOx,Total Business: Inventories to Sales Ratio,4,S&P div yield,S&P’s Composite Common Stock: Dividend Yield,8,0.8000061624307757,2.539543057996485,False
+VIXCLSx,VIX,8,HWI,Help-Wanted Index for United States,2,1.1744929640677566,6.297405189620759,False

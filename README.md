@@ -51,8 +51,8 @@ Everything except box 3 is shared code.
 |---|---|---|
 | F7 | Apply tcodes (transformed view) and keep a levels / log-levels view | Model needs stationary data; some selectors need levels |
 | F8 | Outlier rule (more than 10 IQR from the median becomes missing), fitted on train only | Standard FRED-MD practice, made leak-free |
-| F9 | Forward-fill missing values, never across a split boundary | Uses only the past |
-| F10 | Drop series with too many missing training months, and log why | Ragged series otherwise break training |
+| F9 | Forward-fill missing values from earlier months only (never backwards, also across split boundaries), and report how long each val/test value is carried | Uses only the past |
+| F10 | Decide the candidate pool from training months only: drop series with too many missing training months, and log why | Ragged series otherwise break training; later months must not choose the pool |
 | F11 | Align rows after differencing | Second differences lose 2 months |
 
 ### Step 3. Selection

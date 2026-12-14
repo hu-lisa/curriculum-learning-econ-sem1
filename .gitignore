@@ -1,5 +1,7 @@
-# run outputs (layout in docs/SPEC.md §5)
-outputs/
+# run outputs (layout in docs/SPEC.md §5): ignored, except the experiment analyses in
+# outputs/analysis/ (summaries, tables, plots; small), which are committed as the record of results
+outputs/*
+!outputs/analysis/
 
 # FRED-MD vintages (data/raw/README.md): every vintage used by a committed experiment YAML (or
 # configs/defaults.yaml) is committed and un-ignored here; any other vintage is optional and stays

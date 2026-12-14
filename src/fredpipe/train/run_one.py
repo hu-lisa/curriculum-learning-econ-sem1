@@ -18,7 +18,7 @@ import pandas as pd
 import torch
 import yaml
 
-from fredpipe.build.basicts_config import TARGET_METRIC, build_basicts_config
+from fredpipe.build.basicts_config import build_basicts_config, target_metric_name
 from fredpipe.build.basicts_dataset import (
     build_matrix,
     read_test_results,
@@ -61,8 +61,8 @@ def _reset_basicts_loggers() -> None:
         et_logging.logger_initialized.discard(name)  # a set in easytorch 1.3.3
 
 
-def _best_epoch(ckpt_root: Path, model: str) -> int | None:
-    path = ckpt_root / f"{model}_best_val_{TARGET_METRIC}.pt"
+def _best_epoch(ckpt_root: Path, model: str, stop_metric: str) -> int | None:
+    path = ckpt_root / f"{model}_best_val_{target_metric_name(stop_metric)}.pt"
     if not path.exists():
         return None
     ck = torch.load(path, map_location="cpu", weights_only=False)
@@ -176,7 +176,7 @@ def run_one(
     scores = score_by_regime(y_true, y_pred, is_rec, ctx.mase_scale, ar=ar)
     ok = y_true.notna()
     dm_stat, dm_p = dm_test((y_true - y_pred)[ok].to_numpy(), (y_true - ar)[ok].to_numpy(), h=1)
-    best_epoch = _best_epoch(ckpt_root, run.model)
+    best_epoch = _best_epoch(ckpt_root, run.model, cfg.training.stop_metric)
     metrics = {
         **scores,
         "dm_vs_ar": {

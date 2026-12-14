@@ -8,6 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import yaml
 
@@ -57,3 +58,19 @@ def test_markdown_files_named_in_docs_exist(doc):
     existing = {p.name for p in REPO.rglob("*.md") if ".venv" not in p.parts}
     missing = sorted(n for n in names if Path(n).name not in existing)
     assert not missing, f"{doc.name} names {missing}, which do not exist"
+
+
+def test_indicator_roles_match_the_committed_vintage():
+    """E7(ii): every leading/coincident mnemonic is a column of the vintage the DTW config uses."""
+    from fredpipe.data.load import load_vintage
+
+    roles = pd.read_csv(REPO / "data" / "metadata" / "indicator_roles.csv", dtype=str)
+    assert list(roles.columns) == ["mnemonic", "role", "source"]
+    assert set(roles["role"]) == {"leading", "coincident"}
+    assert roles["source"].str.contains("approximate").all()
+    cfg = load_config(REPO / "configs" / "experiments" / "main_v1_q2_indpro.yaml")
+    vintage = REPO / cfg.data.vintage
+    if not vintage.exists():
+        pytest.skip("vintage not present")
+    cols = set(load_vintage(vintage).levels.columns)
+    assert set(roles["mnemonic"]) <= cols, sorted(set(roles["mnemonic"]) - cols)

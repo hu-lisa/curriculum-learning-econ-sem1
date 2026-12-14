@@ -424,9 +424,10 @@ def _summary(summary: dict, by: pd.DataFrame, dm: pd.DataFrame, missing: list[st
             "rmse_se", "rel_rmse_ar", "rmse_p10_draws", "rmse_p90_draws"]  # fmt: skip
     keep = by.draw.astype(str).isin(["-1", "across_draws"])
     L = [
-        f"# DTW experiment v1: Q2 cutoff ({summary['target']})",
+        f"# DTW experiment {summary['experiment']}: Q2 cutoff ({summary['target']})",
         "",
-        "Design: `docs/experiments/dtw-v1.md` (F4, H1–H7). Tables only; no interpretation.",
+        "Analysis rules: `docs/experiments/dtw-v1.md` F4, H1–H7 (DTW follow-ups such as "
+        "dtw-v1t.md keep them unchanged). Tables only; no interpretation.",
         "",
         "## Runs",
         "",

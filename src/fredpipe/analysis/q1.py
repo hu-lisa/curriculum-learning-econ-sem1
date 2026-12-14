@@ -141,7 +141,7 @@ def run_q1(
     manifest = {
         "experiment": cfg.name,
         "config": str(config_path),
-        "design": "docs/experiments/dtw-v1.md",
+        "design": "analysis rules: docs/experiments/dtw-v1.md (follow-ups such as dtw-v1t.md keep them)",
         "vintage": cfg.data.vintage,
         "vintage_sha256": vintage.sha256,
         "train": [str(inp.train_start), str(inp.train_end)],
@@ -237,9 +237,11 @@ def _summary(manifest, stats_df, tables, pairs, overlap_df, roles_status, droppe
     ks = manifest["ks"]
     sym = manifest["symmetry"]
     L = [
-        "# DTW experiment v1: Q1 group alignment",
+        f"# DTW experiment {manifest['experiment']}: Q1 group alignment",
         "",
-        "Design: `docs/experiments/dtw-v1.md` (rows A1, A4, B8, E1–E7). Training months only. "
+        "Analysis rules: `docs/experiments/dtw-v1.md` rows A1, A4, B8, E1–E7 (DTW follow-ups such "
+        "as dtw-v1t.md keep them; the config header names the experiment's design). DTW view: "
+        f"{manifest['dtw_params']['view']}. Training months only. "
         "Tables only; no interpretation.",
         "",
         "## Setup",

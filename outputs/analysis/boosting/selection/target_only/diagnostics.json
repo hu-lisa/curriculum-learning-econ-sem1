@@ -1,0 +1,17 @@
+{
+ "selector": "target_only",
+ "kind": "subset",
+ "params": {},
+ "draw": null,
+ "selection_seed": 0,
+ "cache_key": "d03ddbfa060c90b66f029cdc85d1e37baf0a14b10f86f9d4e995d56fffc62239",
+ "selector_source_sha256": "c7f7018d952c940310ce0f3415cb6ae578086d99ab3a5f0a55bc936d7453ca2e",
+ "train": [
+  "1960-01",
+  "2004-12"
+ ],
+ "n_candidates": 121,
+ "higher_is_better": null,
+ "clusters": null,
+ "diagnostics": {}
+}

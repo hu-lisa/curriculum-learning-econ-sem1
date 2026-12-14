@@ -1,0 +1,65 @@
+experiment: boosting_indpro_preliminary
+run_id: INDPRO__correlation__k10__TimeXer__L12__s1__51344a3c
+data:
+  vintage_sha256: 78456359a2be3cf62ccfeb3a9283063fd0865c415a4d8f1b71ab7d70d617f947
+  metadata_sha256: 3c5db7ca8edd19a8e70081cbc5ffe41864a99c39d334befaf5f252f9562c3e09
+  target: INDPRO
+  candidates:
+    rule: all
+    groups: null
+    series: null
+  start: 1960-01
+  end: 2024-12
+  train_end: 2004-12
+  val_end: 2014-12
+  split_ratios: null
+cleaning:
+  outliers: iqr10
+  missing: ffill
+  max_missing_train: 0.1
+  max_carry_months: 12
+  drop_if_missing_after_train: false
+selection:
+  selector: correlation
+  source_sha256: d35b4ba62e13e50d1f0ea6ebb66e028168f64ffd219aee832c174ac92955dcde
+  kind: ranking
+  params:
+    view: transformed
+    absolute: true
+  draw: null
+  selection_seed: 0
+  cutoff:
+    type: top_k
+    k: 10
+    value: null
+dataset:
+  role: covariates
+  input_len: 12
+  horizons:
+  - 1
+model:
+  name: TimeXer
+  params:
+    patch_len: 12
+    hidden_size: 32
+    n_heads: 4
+    intermediate_size: 64
+    num_layers: 1
+    dropout: 0.0
+    use_revin: false
+training:
+  epochs: 30
+  patience: 10
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0005
+  loss: mae
+  device: cpu
+evaluation:
+  benchmarks:
+  - random_walk
+  - mean
+  - ar
+  ar_order: bic
+  subperiods: nber
+seed: 1

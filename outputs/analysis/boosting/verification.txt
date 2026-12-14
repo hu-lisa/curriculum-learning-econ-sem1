@@ -1,0 +1,7 @@
+Full suite: 271 passed, 1 skipped, 16 warnings, 20.96 seconds.
+Smoke: 2 completed. Preliminary: 45/45 completed.
+All 45 archived prediction files independently reproduce RMSE and MAE.
+45 runs = 36 intended conditions + 9 planner-added random-all controls.
+Random-all draws have identical membership; do not count as independent sets.
+Validation MAE is the pipeline's cleaned-target checkpoint metric.
+Test scores use raw transformed target values.

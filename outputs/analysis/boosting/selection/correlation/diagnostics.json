@@ -1,0 +1,22 @@
+{
+ "selector": "correlation",
+ "kind": "ranking",
+ "params": {
+  "view": "transformed",
+  "absolute": true
+ },
+ "draw": null,
+ "selection_seed": 0,
+ "cache_key": "bc93a19471ad9afcd800fa625a4313070f461fad4c832504d62b863707353330",
+ "selector_source_sha256": "d35b4ba62e13e50d1f0ea6ebb66e028168f64ffd219aee832c174ac92955dcde",
+ "train": [
+  "1960-01",
+  "2004-12"
+ ],
+ "n_candidates": 121,
+ "higher_is_better": true,
+ "clusters": null,
+ "diagnostics": {
+  "flagged_zero_score": []
+ }
+}

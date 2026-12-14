@@ -1,0 +1,122 @@
+series,sse_reduction,description,group_name
+TB3SMFFM,0.002428742890147575,3-Month Treasury C Minus FEDFUNDS,Interest and exchange rates
+NDMANEMP,0.0014846381981294815,All Employees: Nondurable goods,Labor market
+MANEMP,0.0013010513635120999,All Employees: Manufacturing,Labor market
+M2REAL,0.000756812123312068,Real M2 Money Stock,Money and credit
+CLAIMSx,0.0006354248665104978,Initial Claims,Labor market
+CES2000000008,0.0006185103114749457,Avg Hourly Earnings : Construction,Labor market
+ISRATIOx,0.000516356690156386,Total Business: Inventories to Sales Ratio,"Consumption, orders and inventories"
+CP3Mx,0.00032816119850145875,3-Month AA Financial Commercial Paper Rate,Interest and exchange rates
+HWIURATIO,0.00031563467394026684,Ratio of Help Wanted/No. Unemployed,Labor market
+TB6SMFFM,0.00028170319497458976,6-Month Treasury C Minus FEDFUNDS,Interest and exchange rates
+BUSINVx,0.00027026930520709577,Total Business Inventories,"Consumption, orders and inventories"
+VIXCLSx,0.0002447418864489244,VIX,Stock market
+USGOOD,0.0002103735578893283,All Employees: Goods-Producing Industries,Labor market
+AAA,0.0001493186004141167,Moody’s Seasoned Aaa Corporate Bond Yield,Interest and exchange rates
+S&P PE ratio,0.0001432617509206785,S&P’s Composite Common Stock: Price-Earnings Ratio,Stock market
+GS1,0.0001348992077514627,1-Year Treasury Rate,Interest and exchange rates
+CES1021000001,0.00011697212551187858,All Employees: Mining and Logging: Mining,Labor market
+USTPU,0.0001161023507495057,"All Employees: Trade, Transportation & Utilities",Labor market
+BUSLOANS,0.00010480386050057411,Commercial and Industrial Loans,Money and credit
+HOUST,7.530264220120472e-05,Housing Starts: Total New Privately Owned,Housing
+S&P div yield,6.704146687296769e-05,S&P’s Composite Common Stock: Dividend Yield,Stock market
+USTRADE,6.0292420702219574e-05,All Employees: Retail Trade,Labor market
+DTCTHFNM,5.3202094393803995e-05,Total Consumer Loans and Leases Outstanding,Money and credit
+DTCOLNVHFNM,5.194289712599082e-05,Consumer Motor Vehicle Loans Outstanding,Money and credit
+NONBORRES,5.129125408109836e-05,Reserves Of Depository Institutions,Money and credit
+CPIAPPSL,5.089247812873135e-05,CPI : Apparel,Prices
+CUSR0000SAD,4.989847547237983e-05,CPI : Durables,Prices
+IPFUELS,4.450564329569473e-05,IP: Fuels,Output and income
+AAAFFM,0.0,Moody’s Aaa Corporate Bond Minus FEDFUNDS,Interest and exchange rates
+AMDMNOx,0.0,New Orders for Durable Goods,"Consumption, orders and inventories"
+AMDMUOx,0.0,Unfilled Orders for Durable Goods,"Consumption, orders and inventories"
+AWHMAN,0.0,Avg Weekly Hours : Manufacturing,Labor market
+AWOTMAN,0.0,Avg Weekly Overtime Hours : Manufacturing,Labor market
+BAA,0.0,Moody’s Seasoned Baa Corporate Bond Yield,Interest and exchange rates
+BAAFFM,0.0,Moody's Baa Corporate Bond Minus FEDFUNDS,Interest and exchange rates
+BOGMBASE,0.0,Monetary Base,Money and credit
+CE16OV,0.0,Civilian Employment,Labor market
+CES0600000007,0.0,Avg Weekly Hours : Goods-Producing,Labor market
+CES0600000008,0.0,Avg Hourly Earnings : Goods-Producing,Labor market
+CES3000000008,0.0,Avg Hourly Earnings : Manufacturing,Labor market
+CLF16OV,0.0,Civilian Labor Force,Labor market
+CMRMTSPLx,0.0,Real Manu. and Trade Industries Sales,"Consumption, orders and inventories"
+COMPAPFFx,0.0,3-Month Commercial Paper Minus FEDFUNDS,Interest and exchange rates
+CONSPI,0.0,Nonrevolving consumer credit to Personal Income,Money and credit
+CPIAUCSL,0.0,CPI : All Items,Prices
+CPIMEDSL,0.0,CPI : Medical Care,Prices
+CPITRNSL,0.0,CPI : Transportation,Prices
+CPIULFSL,0.0,CPI : All Items Less Food,Prices
+CUMFNS,0.0,Capacity Utilization: Manufacturing,Output and income
+CUSR0000SA0L2,0.0,CPI : All items less shelter,Prices
+CUSR0000SA0L5,0.0,CPI : All items less medical care,Prices
+CUSR0000SAC,0.0,CPI : Commodities,Prices
+CUSR0000SAS,0.0,CPI : Services,Prices
+DDURRG3M086SBEA,0.0,Personal Cons. Exp: Durable goods,Prices
+DMANEMP,0.0,All Employees: Durable goods,Labor market
+DNDGRG3M086SBEA,0.0,Personal Cons. Exp: Nondurable goods,Prices
+DPCERA3M086SBEA,0.0,Real personal consumption expenditures,"Consumption, orders and inventories"
+DSERRG3M086SBEA,0.0,Personal Cons. Exp: Services,Prices
+EXCAUSx,0.0,Canada / U.S. Foreign Exchange Rate,Interest and exchange rates
+EXJPUSx,0.0,Japan / U.S. Foreign Exchange Rate,Interest and exchange rates
+EXSZUSx,0.0,Switzerland / U.S. Foreign Exchange Rate,Interest and exchange rates
+EXUSUKx,0.0,U.S. / U.K. Foreign Exchange Rate,Interest and exchange rates
+FEDFUNDS,0.0,Effective Federal Funds Rate,Interest and exchange rates
+GS10,0.0,10-Year Treasury Rate,Interest and exchange rates
+GS5,0.0,5-Year Treasury Rate,Interest and exchange rates
+HOUSTMW,0.0,"Housing Starts, Midwest",Housing
+HOUSTNE,0.0,"Housing Starts, Northeast",Housing
+HOUSTS,0.0,"Housing Starts, South",Housing
+HOUSTW,0.0,"Housing Starts, West",Housing
+HWI,0.0,Help-Wanted Index for United States,Labor market
+INVEST,0.0,Securities in Bank Credit at All Commercial Banks,Money and credit
+IPB51222S,0.0,IP: Residential Utilities,Output and income
+IPBUSEQ,0.0,IP: Business Equipment,Output and income
+IPCONGD,0.0,IP: Consumer Goods,Output and income
+IPDCONGD,0.0,IP: Durable Consumer Goods,Output and income
+IPDMAT,0.0,IP: Durable Materials,Output and income
+IPFINAL,0.0,IP: Final Products (Market Group),Output and income
+IPFPNSS,0.0,IP: Final Products and Nonindustrial Supplies,Output and income
+IPMANSICS,0.0,IP: Manufacturing (SIC),Output and income
+IPMAT,0.0,IP: Materials,Output and income
+IPNCONGD,0.0,IP: Nondurable Consumer Goods,Output and income
+IPNMAT,0.0,IP: Nondurable Materials,Output and income
+M1SL,0.0,M1 Money Stock,Money and credit
+M2SL,0.0,M2 Money Stock,Money and credit
+NONREVSL,0.0,Total Nonrevolving Credit,Money and credit
+OILPRICEx,0.0,"Crude Oil, spliced WTI and Cushing",Prices
+PAYEMS,0.0,All Employees: Total nonfarm,Labor market
+PCEPI,0.0,Personal Cons. Expend.: Chain Index,Prices
+PERMIT,0.0,New Private Housing Permits (SAAR),Housing
+PERMITMW,0.0,"New Private Housing Permits, Midwest (SAAR)",Housing
+PERMITNE,0.0,"New Private Housing Permits, Northeast (SAAR)",Housing
+PERMITS,0.0,"New Private Housing Permits, South (SAAR)",Housing
+PERMITW,0.0,"New Private Housing Permits, West (SAAR)",Housing
+PPICMM,0.0,PPI: Metals and metal products:,Prices
+REALLN,0.0,Real Estate Loans at All Commercial Banks,Money and credit
+RETAILx,0.0,Retail and Food Services Sales,"Consumption, orders and inventories"
+RPI,0.0,Real Personal Income,Output and income
+S&P 500,0.0,S&P’s Common Stock Price Index: Composite,Stock market
+SRVPRD,0.0,All Employees: Service-Providing Industries,Labor market
+T10YFFM,0.0,10-Year Treasury C Minus FEDFUNDS,Interest and exchange rates
+T1YFFM,0.0,1-Year Treasury C Minus FEDFUNDS,Interest and exchange rates
+T5YFFM,0.0,5-Year Treasury C Minus FEDFUNDS,Interest and exchange rates
+TB3MS,0.0,3-Month Treasury Bill:,Interest and exchange rates
+TB6MS,0.0,6-Month Treasury Bill:,Interest and exchange rates
+TOTRESNS,0.0,Total Reserves of Depository Institutions,Money and credit
+UEMP15OV,0.0,Civilians Unemployed - 15 Weeks & Over,Labor market
+UEMP15T26,0.0,Civilians Unemployed for 15-26 Weeks,Labor market
+UEMP27OV,0.0,Civilians Unemployed for 27 Weeks and Over,Labor market
+UEMP5TO14,0.0,Civilians Unemployed for 5-14 Weeks,Labor market
+UEMPLT5,0.0,Civilians Unemployed - Less Than 5 Weeks,Labor market
+UEMPMEAN,0.0,Average Duration of Unemployment (Weeks),Labor market
+UNRATE,0.0,Civilian Unemployment Rate,Labor market
+USCONS,0.0,All Employees: Construction,Labor market
+USFIRE,0.0,All Employees: Financial Activities,Labor market
+USGOVT,0.0,All Employees: Government,Labor market
+USWTRADE,0.0,All Employees: Wholesale Trade,Labor market
+W875RX1,0.0,Real personal income ex transfer receipts,Output and income
+WPSFD49207,0.0,PPI: Finished Goods,Prices
+WPSFD49502,0.0,PPI: Finished Consumer Goods,Prices
+WPSID61,0.0,PPI: Intermediate Materials,Prices
+WPSID62,0.0,PPI: Crude Materials,Prices

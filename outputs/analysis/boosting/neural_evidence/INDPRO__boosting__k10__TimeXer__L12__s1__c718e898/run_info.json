@@ -1,0 +1,18 @@
+{
+  "run_id": "INDPRO__boosting__k10__TimeXer__L12__s1__c718e898",
+  "experiment": "boosting_indpro_preliminary",
+  "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+  "started_at": "2026-12-14T18:29:11.282086",
+  "finished_at": "2026-12-14T18:29:11.849963",
+  "train_seconds": 0.5499351024627686,
+  "total_seconds": 0.567877,
+  "device": "cpu",
+  "basicts_md5": "3333267819053e1517ee2bdd843537a1",
+  "packages": {
+    "fredpipe": "0.1.0",
+    "basicts": "1.1.0",
+    "torch": "2.12.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0"
+  }
+}

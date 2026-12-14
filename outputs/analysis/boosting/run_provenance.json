@@ -1,0 +1,812 @@
+[
+  {
+    "run_id": "INDPRO__target_only__ksub__TimeXer__L12__s0__d0290b2a",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:07.840504",
+    "finished_at": "2026-12-14T18:29:08.470348",
+    "train_seconds": 0.6123988628387451,
+    "total_seconds": 0.629844,
+    "device": "cpu",
+    "basicts_md5": "6baac7f6e2aebbfa2f01695f17295cef",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__target_only__ksub__TimeXer__L12__s1__62151a9a",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:08.523795",
+    "finished_at": "2026-12-14T18:29:08.786207",
+    "train_seconds": 0.243729829788208,
+    "total_seconds": 0.262412,
+    "device": "cpu",
+    "basicts_md5": "cca4a3aeb8a63b8bf3e7e01ddc66ca6f",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__target_only__ksub__TimeXer__L12__s2__1f691511",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:08.822577",
+    "finished_at": "2026-12-14T18:29:09.042479",
+    "train_seconds": 0.20183897018432617,
+    "total_seconds": 0.219902,
+    "device": "cpu",
+    "basicts_md5": "7b60b387df3ee2a95b4f670f8f71a9e9",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k5__TimeXer__L12__s0__da64a540",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:09.183583",
+    "finished_at": "2026-12-14T18:29:09.693849",
+    "train_seconds": 0.4917750358581543,
+    "total_seconds": 0.510266,
+    "device": "cpu",
+    "basicts_md5": "7d86457571d394ffcc445b5888aed4d8",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k5__TimeXer__L12__s1__f063c35a",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:09.730091",
+    "finished_at": "2026-12-14T18:29:10.100747",
+    "train_seconds": 0.3527810573577881,
+    "total_seconds": 0.370656,
+    "device": "cpu",
+    "basicts_md5": "9fd10ab55271f7bd4bb296429e46239e",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k5__TimeXer__L12__s2__cb508c3e",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:10.137227",
+    "finished_at": "2026-12-14T18:29:10.744500",
+    "train_seconds": 0.5887141227722168,
+    "total_seconds": 0.607273,
+    "device": "cpu",
+    "basicts_md5": "868f1a19b0e818b2ddfe584f89cdb169",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k10__TimeXer__L12__s0__53820eb7",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:10.779691",
+    "finished_at": "2026-12-14T18:29:11.248606",
+    "train_seconds": 0.45207786560058594,
+    "total_seconds": 0.468915,
+    "device": "cpu",
+    "basicts_md5": "804d0ee7cf6458af65e46ceefb8c4642",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k10__TimeXer__L12__s1__c718e898",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:11.282086",
+    "finished_at": "2026-12-14T18:29:11.849963",
+    "train_seconds": 0.5499351024627686,
+    "total_seconds": 0.567877,
+    "device": "cpu",
+    "basicts_md5": "3333267819053e1517ee2bdd843537a1",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__boosting__k10__TimeXer__L12__s2__ef2b3742",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:11.884811",
+    "finished_at": "2026-12-14T18:29:12.389004",
+    "train_seconds": 0.4857311248779297,
+    "total_seconds": 0.504193,
+    "device": "cpu",
+    "basicts_md5": "b5652c686a529c5994d95a9c76c2a02d",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k5__TimeXer__L12__s0__0a1ecc6d",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:12.453402",
+    "finished_at": "2026-12-14T18:29:12.818754",
+    "train_seconds": 0.34870219230651855,
+    "total_seconds": 0.365352,
+    "device": "cpu",
+    "basicts_md5": "2322ba41aa57828fd7a087a27d1ee0a2",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k5__TimeXer__L12__s1__ab3b3854",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:12.853408",
+    "finished_at": "2026-12-14T18:29:13.299941",
+    "train_seconds": 0.430264949798584,
+    "total_seconds": 0.446533,
+    "device": "cpu",
+    "basicts_md5": "813d42605a18ceee743e94aeda3b3501",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k5__TimeXer__L12__s2__d5b3127b",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:13.334252",
+    "finished_at": "2026-12-14T18:29:13.742750",
+    "train_seconds": 0.39113497734069824,
+    "total_seconds": 0.408498,
+    "device": "cpu",
+    "basicts_md5": "cb708cccde8215ca11da9c594788ccfc",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k10__TimeXer__L12__s0__8a0b7e3d",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:13.777230",
+    "finished_at": "2026-12-14T18:29:14.254024",
+    "train_seconds": 0.46006011962890625,
+    "total_seconds": 0.476794,
+    "device": "cpu",
+    "basicts_md5": "b04f03bf046f7407ff689fb746ce163b",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k10__TimeXer__L12__s1__51344a3c",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:14.289753",
+    "finished_at": "2026-12-14T18:29:14.765023",
+    "train_seconds": 0.45523524284362793,
+    "total_seconds": 0.47527,
+    "device": "cpu",
+    "basicts_md5": "594ce1cb037ac188e040a91bd03a8bab",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__correlation__k10__TimeXer__L12__s2__b8c22d9e",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:14.801110",
+    "finished_at": "2026-12-14T18:29:15.521898",
+    "train_seconds": 0.7016057968139648,
+    "total_seconds": 0.720788,
+    "device": "cpu",
+    "basicts_md5": "1955dd6f0c1e8dfad592537f135eb66e",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k5__TimeXer__L12__s0__d8991fdb",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:15.561573",
+    "finished_at": "2026-12-14T18:29:16.116702",
+    "train_seconds": 0.5390300750732422,
+    "total_seconds": 0.555129,
+    "device": "cpu",
+    "basicts_md5": "5b3b74242e0551965ba8e363e161384e",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k5__TimeXer__L12__s1__15500cb2",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:16.152205",
+    "finished_at": "2026-12-14T18:29:16.745841",
+    "train_seconds": 0.5755829811096191,
+    "total_seconds": 0.593636,
+    "device": "cpu",
+    "basicts_md5": "7437ea5b622e51081b1cf819ca145c56",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k5__TimeXer__L12__s2__b31f7771",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:16.780068",
+    "finished_at": "2026-12-14T18:29:17.234869",
+    "train_seconds": 0.4379110336303711,
+    "total_seconds": 0.454801,
+    "device": "cpu",
+    "basicts_md5": "2517d73aef3232dfa62a32a0bfb8cb3f",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k10__TimeXer__L12__s0__755926fd",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:17.269340",
+    "finished_at": "2026-12-14T18:29:17.806272",
+    "train_seconds": 0.520179033279419,
+    "total_seconds": 0.536932,
+    "device": "cpu",
+    "basicts_md5": "8e18cc25be2766f9c7d36f49bc764f07",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k10__TimeXer__L12__s1__71f3d019",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:17.841208",
+    "finished_at": "2026-12-14T18:29:18.406152",
+    "train_seconds": 0.5474052429199219,
+    "total_seconds": 0.564944,
+    "device": "cpu",
+    "basicts_md5": "a018bb0d35137912545215012eb6f21f",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__k10__TimeXer__L12__s2__d088c658",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:18.441022",
+    "finished_at": "2026-12-14T18:29:19.007691",
+    "train_seconds": 0.5496277809143066,
+    "total_seconds": 0.566669,
+    "device": "cpu",
+    "basicts_md5": "1113b76dd9c27eda5fb4d80357ee4055",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__kall__TimeXer__L12__s0__98479bde",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:19.043985",
+    "finished_at": "2026-12-14T18:29:21.749664",
+    "train_seconds": 2.683151960372925,
+    "total_seconds": 2.705679,
+    "device": "cpu",
+    "basicts_md5": "20bf06993d136881a4bfee06ca0b8142",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__kall__TimeXer__L12__s1__c33d51fc",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:21.793840",
+    "finished_at": "2026-12-14T18:29:24.481739",
+    "train_seconds": 2.6665353775024414,
+    "total_seconds": 2.687899,
+    "device": "cpu",
+    "basicts_md5": "ef2695c89f03f13206834afb1531a5e0",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d0__kall__TimeXer__L12__s2__487a5e8d",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:24.518136",
+    "finished_at": "2026-12-14T18:29:27.005405",
+    "train_seconds": 2.468951940536499,
+    "total_seconds": 2.487269,
+    "device": "cpu",
+    "basicts_md5": "c2fecc64d7868753fcad986277db5f11",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k5__TimeXer__L12__s0__3be9b8dd",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:27.046114",
+    "finished_at": "2026-12-14T18:29:27.376045",
+    "train_seconds": 0.3108558654785156,
+    "total_seconds": 0.329931,
+    "device": "cpu",
+    "basicts_md5": "72ffa6f9611201a0bef0d8f46300aa59",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k5__TimeXer__L12__s1__1cdfe34e",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:27.412887",
+    "finished_at": "2026-12-14T18:29:27.826362",
+    "train_seconds": 0.395611047744751,
+    "total_seconds": 0.413475,
+    "device": "cpu",
+    "basicts_md5": "0475be46b8b013d3f703be69c92cb0ed",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k5__TimeXer__L12__s2__7f993dd0",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:27.863990",
+    "finished_at": "2026-12-14T18:29:28.191937",
+    "train_seconds": 0.30890607833862305,
+    "total_seconds": 0.327947,
+    "device": "cpu",
+    "basicts_md5": "3676c2302ac249b2babb7ab2fcc11856",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k10__TimeXer__L12__s0__312a57ba",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:28.228377",
+    "finished_at": "2026-12-14T18:29:28.738033",
+    "train_seconds": 0.4912292957305908,
+    "total_seconds": 0.509656,
+    "device": "cpu",
+    "basicts_md5": "2771df3cd937fbef1668e4d0d09105f6",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k10__TimeXer__L12__s1__0f5d75d5",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:28.774107",
+    "finished_at": "2026-12-14T18:29:29.281057",
+    "train_seconds": 0.49006080627441406,
+    "total_seconds": 0.50695,
+    "device": "cpu",
+    "basicts_md5": "b66da6ac686089cd5d2d5d840d828048",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__k10__TimeXer__L12__s2__ace4844f",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:29.316851",
+    "finished_at": "2026-12-14T18:29:29.884328",
+    "train_seconds": 0.5503921508789062,
+    "total_seconds": 0.567477,
+    "device": "cpu",
+    "basicts_md5": "72d8a8781c6e5d436ea55163a8c13b9a",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__kall__TimeXer__L12__s0__8d5c4ccb",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:29.920317",
+    "finished_at": "2026-12-14T18:29:32.609357",
+    "train_seconds": 2.6673238277435303,
+    "total_seconds": 2.68904,
+    "device": "cpu",
+    "basicts_md5": "00e2053279e7576fb6167e5135b0ee47",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__kall__TimeXer__L12__s1__417131b8",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:32.646529",
+    "finished_at": "2026-12-14T18:29:35.336847",
+    "train_seconds": 2.6691410541534424,
+    "total_seconds": 2.690318,
+    "device": "cpu",
+    "basicts_md5": "3eb1932283337e18ced762cd50eb1aac",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d1__kall__TimeXer__L12__s2__afbcc71b",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:35.375321",
+    "finished_at": "2026-12-14T18:29:37.871384",
+    "train_seconds": 2.47524094581604,
+    "total_seconds": 2.496063,
+    "device": "cpu",
+    "basicts_md5": "e8484d87ed27d5100223d1253d515921",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k5__TimeXer__L12__s0__0d912b7a",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:37.913159",
+    "finished_at": "2026-12-14T18:29:38.282124",
+    "train_seconds": 0.3518033027648926,
+    "total_seconds": 0.368965,
+    "device": "cpu",
+    "basicts_md5": "8c92d1b7cdaa49d88110fb81c42fab78",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k5__TimeXer__L12__s1__00889cc3",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:38.318022",
+    "finished_at": "2026-12-14T18:29:38.724094",
+    "train_seconds": 0.387174129486084,
+    "total_seconds": 0.406072,
+    "device": "cpu",
+    "basicts_md5": "c44fa49d3922013316bba9ffaae80438",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k5__TimeXer__L12__s2__062a2734",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:38.760911",
+    "finished_at": "2026-12-14T18:29:39.086359",
+    "train_seconds": 0.30933189392089844,
+    "total_seconds": 0.325448,
+    "device": "cpu",
+    "basicts_md5": "a73a43847598c8bd4f473a22f7456207",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k10__TimeXer__L12__s0__889b26a9",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:39.122353",
+    "finished_at": "2026-12-14T18:29:39.691379",
+    "train_seconds": 0.552746057510376,
+    "total_seconds": 0.569026,
+    "device": "cpu",
+    "basicts_md5": "b6e6bb23fb157b14074ca56e20b47625",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k10__TimeXer__L12__s1__620e0d70",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:39.728253",
+    "finished_at": "2026-12-14T18:29:40.294029",
+    "train_seconds": 0.5487799644470215,
+    "total_seconds": 0.565776,
+    "device": "cpu",
+    "basicts_md5": "0d9af89f93c383e6b262ecc72912558b",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__k10__TimeXer__L12__s2__e43c0f4e",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:40.331049",
+    "finished_at": "2026-12-14T18:29:40.899337",
+    "train_seconds": 0.5521550178527832,
+    "total_seconds": 0.568288,
+    "device": "cpu",
+    "basicts_md5": "9766e9bc3045b56a4c8fea4fe006bf30",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__kall__TimeXer__L12__s0__2450f649",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:40.937077",
+    "finished_at": "2026-12-14T18:29:43.625127",
+    "train_seconds": 2.670135736465454,
+    "total_seconds": 2.68805,
+    "device": "cpu",
+    "basicts_md5": "26390d3d95c1395e09988ce6e8a6fbce",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__kall__TimeXer__L12__s1__d2f43486",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:43.662717",
+    "finished_at": "2026-12-14T18:29:46.361612",
+    "train_seconds": 2.6788461208343506,
+    "total_seconds": 2.6988950000000003,
+    "device": "cpu",
+    "basicts_md5": "4769998a2e10c8771a851d7a3b49bcd6",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__random_k-d2__kall__TimeXer__L12__s2__4bf7b315",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:46.397888",
+    "finished_at": "2026-12-14T18:29:48.889791",
+    "train_seconds": 2.469161033630371,
+    "total_seconds": 2.4919029999999998,
+    "device": "cpu",
+    "basicts_md5": "2c85c15aad4634134cf52d7689e538d1",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__all__ksub__TimeXer__L12__s0__7b7bd3f8",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:48.931523",
+    "finished_at": "2026-12-14T18:29:51.648718",
+    "train_seconds": 2.6974899768829346,
+    "total_seconds": 2.7171950000000002,
+    "device": "cpu",
+    "basicts_md5": "9d15cc12496488bf22bac98e538bf8a6",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__all__ksub__TimeXer__L12__s1__b06fd036",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:51.686360",
+    "finished_at": "2026-12-14T18:29:54.385801",
+    "train_seconds": 2.678581953048706,
+    "total_seconds": 2.699441,
+    "device": "cpu",
+    "basicts_md5": "fb4e8d21d4213d5c8de292537aee2a30",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  },
+  {
+    "run_id": "INDPRO__all__ksub__TimeXer__L12__s2__016f42ec",
+    "experiment": "boosting_indpro_preliminary",
+    "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+    "started_at": "2026-12-14T18:29:54.423144",
+    "finished_at": "2026-12-14T18:29:56.915883",
+    "train_seconds": 2.4721007347106934,
+    "total_seconds": 2.492739,
+    "device": "cpu",
+    "basicts_md5": "c97380fba7bc1c427f01f6475c356d6c",
+    "packages": {
+      "fredpipe": "0.1.0",
+      "basicts": "1.1.0",
+      "torch": "2.12.1",
+      "numpy": "2.4.6",
+      "pandas": "3.1.0"
+    }
+  }
+]

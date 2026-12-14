@@ -1,0 +1,21 @@
+{
+ "selector": "random_k",
+ "kind": "ranking",
+ "params": {
+  "n_draws": 3
+ },
+ "draw": 2,
+ "selection_seed": 2,
+ "cache_key": "082edda167fccf907261e04a6221dbdd0e9a5ed14c36ebf3bb631225951f098e",
+ "selector_source_sha256": "b6ca68f6213103e39c1e67f6b88dc3d7c8d8afd85945b983174a9cd7737ba181",
+ "train": [
+  "1960-01",
+  "2004-12"
+ ],
+ "n_candidates": 121,
+ "higher_is_better": null,
+ "clusters": null,
+ "diagnostics": {
+  "selection_seed": 2
+ }
+}

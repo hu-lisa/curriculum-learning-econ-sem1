@@ -1,0 +1,122 @@
+kind,order,mnemonic,score,group_id,group_name
+subset,,RPI,,1,Output and income
+subset,,W875RX1,,1,Output and income
+subset,,DPCERA3M086SBEA,,4,"Consumption, orders and inventories"
+subset,,CMRMTSPLx,,4,"Consumption, orders and inventories"
+subset,,RETAILx,,4,"Consumption, orders and inventories"
+subset,,IPFPNSS,,1,Output and income
+subset,,IPFINAL,,1,Output and income
+subset,,IPCONGD,,1,Output and income
+subset,,IPDCONGD,,1,Output and income
+subset,,IPNCONGD,,1,Output and income
+subset,,IPBUSEQ,,1,Output and income
+subset,,IPMAT,,1,Output and income
+subset,,IPDMAT,,1,Output and income
+subset,,IPNMAT,,1,Output and income
+subset,,IPMANSICS,,1,Output and income
+subset,,IPB51222S,,1,Output and income
+subset,,IPFUELS,,1,Output and income
+subset,,CUMFNS,,1,Output and income
+subset,,HWI,,2,Labor market
+subset,,HWIURATIO,,2,Labor market
+subset,,CLF16OV,,2,Labor market
+subset,,CE16OV,,2,Labor market
+subset,,UNRATE,,2,Labor market
+subset,,UEMPMEAN,,2,Labor market
+subset,,UEMPLT5,,2,Labor market
+subset,,UEMP5TO14,,2,Labor market
+subset,,UEMP15OV,,2,Labor market
+subset,,UEMP15T26,,2,Labor market
+subset,,UEMP27OV,,2,Labor market
+subset,,CLAIMSx,,2,Labor market
+subset,,PAYEMS,,2,Labor market
+subset,,USGOOD,,2,Labor market
+subset,,CES1021000001,,2,Labor market
+subset,,USCONS,,2,Labor market
+subset,,MANEMP,,2,Labor market
+subset,,DMANEMP,,2,Labor market
+subset,,NDMANEMP,,2,Labor market
+subset,,SRVPRD,,2,Labor market
+subset,,USTPU,,2,Labor market
+subset,,USWTRADE,,2,Labor market
+subset,,USTRADE,,2,Labor market
+subset,,USFIRE,,2,Labor market
+subset,,USGOVT,,2,Labor market
+subset,,CES0600000007,,2,Labor market
+subset,,AWOTMAN,,2,Labor market
+subset,,AWHMAN,,2,Labor market
+subset,,HOUST,,3,Housing
+subset,,HOUSTNE,,3,Housing
+subset,,HOUSTMW,,3,Housing
+subset,,HOUSTS,,3,Housing
+subset,,HOUSTW,,3,Housing
+subset,,PERMIT,,3,Housing
+subset,,PERMITNE,,3,Housing
+subset,,PERMITMW,,3,Housing
+subset,,PERMITS,,3,Housing
+subset,,PERMITW,,3,Housing
+subset,,AMDMNOx,,4,"Consumption, orders and inventories"
+subset,,AMDMUOx,,4,"Consumption, orders and inventories"
+subset,,BUSINVx,,4,"Consumption, orders and inventories"
+subset,,ISRATIOx,,4,"Consumption, orders and inventories"
+subset,,M1SL,,5,Money and credit
+subset,,M2SL,,5,Money and credit
+subset,,M2REAL,,5,Money and credit
+subset,,BOGMBASE,,5,Money and credit
+subset,,TOTRESNS,,5,Money and credit
+subset,,NONBORRES,,5,Money and credit
+subset,,BUSLOANS,,5,Money and credit
+subset,,REALLN,,5,Money and credit
+subset,,NONREVSL,,5,Money and credit
+subset,,CONSPI,,5,Money and credit
+subset,,S&P 500,,8,Stock market
+subset,,S&P div yield,,8,Stock market
+subset,,S&P PE ratio,,8,Stock market
+subset,,FEDFUNDS,,6,Interest and exchange rates
+subset,,CP3Mx,,6,Interest and exchange rates
+subset,,TB3MS,,6,Interest and exchange rates
+subset,,TB6MS,,6,Interest and exchange rates
+subset,,GS1,,6,Interest and exchange rates
+subset,,GS5,,6,Interest and exchange rates
+subset,,GS10,,6,Interest and exchange rates
+subset,,AAA,,6,Interest and exchange rates
+subset,,BAA,,6,Interest and exchange rates
+subset,,COMPAPFFx,,6,Interest and exchange rates
+subset,,TB3SMFFM,,6,Interest and exchange rates
+subset,,TB6SMFFM,,6,Interest and exchange rates
+subset,,T1YFFM,,6,Interest and exchange rates
+subset,,T5YFFM,,6,Interest and exchange rates
+subset,,T10YFFM,,6,Interest and exchange rates
+subset,,AAAFFM,,6,Interest and exchange rates
+subset,,BAAFFM,,6,Interest and exchange rates
+subset,,EXSZUSx,,6,Interest and exchange rates
+subset,,EXJPUSx,,6,Interest and exchange rates
+subset,,EXUSUKx,,6,Interest and exchange rates
+subset,,EXCAUSx,,6,Interest and exchange rates
+subset,,WPSFD49207,,7,Prices
+subset,,WPSFD49502,,7,Prices
+subset,,WPSID61,,7,Prices
+subset,,WPSID62,,7,Prices
+subset,,OILPRICEx,,7,Prices
+subset,,PPICMM,,7,Prices
+subset,,CPIAUCSL,,7,Prices
+subset,,CPIAPPSL,,7,Prices
+subset,,CPITRNSL,,7,Prices
+subset,,CPIMEDSL,,7,Prices
+subset,,CUSR0000SAC,,7,Prices
+subset,,CUSR0000SAD,,7,Prices
+subset,,CUSR0000SAS,,7,Prices
+subset,,CPIULFSL,,7,Prices
+subset,,CUSR0000SA0L2,,7,Prices
+subset,,CUSR0000SA0L5,,7,Prices
+subset,,PCEPI,,7,Prices
+subset,,DDURRG3M086SBEA,,7,Prices
+subset,,DNDGRG3M086SBEA,,7,Prices
+subset,,DSERRG3M086SBEA,,7,Prices
+subset,,CES0600000008,,2,Labor market
+subset,,CES2000000008,,2,Labor market
+subset,,CES3000000008,,2,Labor market
+subset,,DTCOLNVHFNM,,5,Money and credit
+subset,,DTCTHFNM,,5,Money and credit
+subset,,INVEST,,5,Money and credit
+subset,,VIXCLSx,,8,Stock market

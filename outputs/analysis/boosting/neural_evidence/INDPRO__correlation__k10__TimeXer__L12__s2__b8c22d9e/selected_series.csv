@@ -1,0 +1,11 @@
+order,mnemonic,score,group_id,group_name
+1,IPMANSICS,0.9593182164549113,1,Output and income
+2,CUMFNS,0.9384288148176009,1,Output and income
+3,IPFPNSS,0.9201983959832006,1,Output and income
+4,IPMAT,0.9156793677656054,1,Output and income
+5,IPFINAL,0.8764803305715366,1,Output and income
+6,IPDMAT,0.847217302777159,1,Output and income
+7,IPCONGD,0.782674700805306,1,Output and income
+8,IPBUSEQ,0.7326890382477195,1,Output and income
+9,IPDCONGD,0.7269065186698946,1,Output and income
+10,USGOOD,0.7186211291721634,2,Labor market

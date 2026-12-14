@@ -1,0 +1,35 @@
+{
+  "overall": {
+    "rmse": 0.016857828860144194,
+    "mae": 0.007829476324940472,
+    "mase": 1.2396284109084266,
+    "n": 120,
+    "rel_rmse_ar": 1.0232919848777884
+  },
+  "recession": {
+    "rmse": 0.10152553762727873,
+    "mae": 0.08905899523396643,
+    "mase": 14.100567669808022,
+    "n": 2,
+    "rel_rmse_ar": 1.0376307141978824
+  },
+  "expansion": {
+    "rmse": 0.010691156524592316,
+    "mae": 0.006452704818007829,
+    "mase": 1.0216463895711454,
+    "n": 118,
+    "rel_rmse_ar": 1.0024807754698812
+  },
+  "dm_vs_ar": {
+    "stat": 0.727538740955667,
+    "pvalue": 0.46832498808517964,
+    "loss": "squared",
+    "h": 1,
+    "correction": "HLN"
+  },
+  "n_recession": 2,
+  "n_expansion": 118,
+  "best_epoch": 7,
+  "units": "transformed target (tcode applied), real units (rescale=True)",
+  "truth": "raw transformed target (tcode applied; no outlier removal, no filling)"
+}

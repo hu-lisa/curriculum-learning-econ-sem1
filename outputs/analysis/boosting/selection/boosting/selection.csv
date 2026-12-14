@@ -1,0 +1,122 @@
+kind,order,mnemonic,score,group_id,group_name
+ranking,1,TB3SMFFM,0.002428742890147575,6,Interest and exchange rates
+ranking,2,NDMANEMP,0.0014846381981294815,2,Labor market
+ranking,3,MANEMP,0.0013010513635120999,2,Labor market
+ranking,4,M2REAL,0.000756812123312068,5,Money and credit
+ranking,5,CLAIMSx,0.0006354248665104978,2,Labor market
+ranking,6,CES2000000008,0.0006185103114749457,2,Labor market
+ranking,7,ISRATIOx,0.000516356690156386,4,"Consumption, orders and inventories"
+ranking,8,CP3Mx,0.00032816119850145875,6,Interest and exchange rates
+ranking,9,HWIURATIO,0.00031563467394026684,2,Labor market
+ranking,10,TB6SMFFM,0.00028170319497458976,6,Interest and exchange rates
+ranking,11,BUSINVx,0.00027026930520709577,4,"Consumption, orders and inventories"
+ranking,12,VIXCLSx,0.0002447418864489244,8,Stock market
+ranking,13,USGOOD,0.0002103735578893283,2,Labor market
+ranking,14,AAA,0.0001493186004141167,6,Interest and exchange rates
+ranking,15,S&P PE ratio,0.0001432617509206785,8,Stock market
+ranking,16,GS1,0.0001348992077514627,6,Interest and exchange rates
+ranking,17,CES1021000001,0.00011697212551187858,2,Labor market
+ranking,18,USTPU,0.0001161023507495057,2,Labor market
+ranking,19,BUSLOANS,0.00010480386050057411,5,Money and credit
+ranking,20,HOUST,7.530264220120472e-05,3,Housing
+ranking,21,S&P div yield,6.704146687296769e-05,8,Stock market
+ranking,22,USTRADE,6.0292420702219574e-05,2,Labor market
+ranking,23,DTCTHFNM,5.3202094393803995e-05,5,Money and credit
+ranking,24,DTCOLNVHFNM,5.194289712599082e-05,5,Money and credit
+ranking,25,NONBORRES,5.129125408109836e-05,5,Money and credit
+ranking,26,CPIAPPSL,5.089247812873135e-05,7,Prices
+ranking,27,CUSR0000SAD,4.989847547237983e-05,7,Prices
+ranking,28,IPFUELS,4.450564329569473e-05,1,Output and income
+ranking,29,AAAFFM,0.0,6,Interest and exchange rates
+ranking,30,AMDMNOx,0.0,4,"Consumption, orders and inventories"
+ranking,31,AMDMUOx,0.0,4,"Consumption, orders and inventories"
+ranking,32,AWHMAN,0.0,2,Labor market
+ranking,33,AWOTMAN,0.0,2,Labor market
+ranking,34,BAA,0.0,6,Interest and exchange rates
+ranking,35,BAAFFM,0.0,6,Interest and exchange rates
+ranking,36,BOGMBASE,0.0,5,Money and credit
+ranking,37,CE16OV,0.0,2,Labor market
+ranking,38,CES0600000007,0.0,2,Labor market
+ranking,39,CES0600000008,0.0,2,Labor market
+ranking,40,CES3000000008,0.0,2,Labor market
+ranking,41,CLF16OV,0.0,2,Labor market
+ranking,42,CMRMTSPLx,0.0,4,"Consumption, orders and inventories"
+ranking,43,COMPAPFFx,0.0,6,Interest and exchange rates
+ranking,44,CONSPI,0.0,5,Money and credit
+ranking,45,CPIAUCSL,0.0,7,Prices
+ranking,46,CPIMEDSL,0.0,7,Prices
+ranking,47,CPITRNSL,0.0,7,Prices
+ranking,48,CPIULFSL,0.0,7,Prices
+ranking,49,CUMFNS,0.0,1,Output and income
+ranking,50,CUSR0000SA0L2,0.0,7,Prices
+ranking,51,CUSR0000SA0L5,0.0,7,Prices
+ranking,52,CUSR0000SAC,0.0,7,Prices
+ranking,53,CUSR0000SAS,0.0,7,Prices
+ranking,54,DDURRG3M086SBEA,0.0,7,Prices
+ranking,55,DMANEMP,0.0,2,Labor market
+ranking,56,DNDGRG3M086SBEA,0.0,7,Prices
+ranking,57,DPCERA3M086SBEA,0.0,4,"Consumption, orders and inventories"
+ranking,58,DSERRG3M086SBEA,0.0,7,Prices
+ranking,59,EXCAUSx,0.0,6,Interest and exchange rates
+ranking,60,EXJPUSx,0.0,6,Interest and exchange rates
+ranking,61,EXSZUSx,0.0,6,Interest and exchange rates
+ranking,62,EXUSUKx,0.0,6,Interest and exchange rates
+ranking,63,FEDFUNDS,0.0,6,Interest and exchange rates
+ranking,64,GS10,0.0,6,Interest and exchange rates
+ranking,65,GS5,0.0,6,Interest and exchange rates
+ranking,66,HOUSTMW,0.0,3,Housing
+ranking,67,HOUSTNE,0.0,3,Housing
+ranking,68,HOUSTS,0.0,3,Housing
+ranking,69,HOUSTW,0.0,3,Housing
+ranking,70,HWI,0.0,2,Labor market
+ranking,71,INVEST,0.0,5,Money and credit
+ranking,72,IPB51222S,0.0,1,Output and income
+ranking,73,IPBUSEQ,0.0,1,Output and income
+ranking,74,IPCONGD,0.0,1,Output and income
+ranking,75,IPDCONGD,0.0,1,Output and income
+ranking,76,IPDMAT,0.0,1,Output and income
+ranking,77,IPFINAL,0.0,1,Output and income
+ranking,78,IPFPNSS,0.0,1,Output and income
+ranking,79,IPMANSICS,0.0,1,Output and income
+ranking,80,IPMAT,0.0,1,Output and income
+ranking,81,IPNCONGD,0.0,1,Output and income
+ranking,82,IPNMAT,0.0,1,Output and income
+ranking,83,M1SL,0.0,5,Money and credit
+ranking,84,M2SL,0.0,5,Money and credit
+ranking,85,NONREVSL,0.0,5,Money and credit
+ranking,86,OILPRICEx,0.0,7,Prices
+ranking,87,PAYEMS,0.0,2,Labor market
+ranking,88,PCEPI,0.0,7,Prices
+ranking,89,PERMIT,0.0,3,Housing
+ranking,90,PERMITMW,0.0,3,Housing
+ranking,91,PERMITNE,0.0,3,Housing
+ranking,92,PERMITS,0.0,3,Housing
+ranking,93,PERMITW,0.0,3,Housing
+ranking,94,PPICMM,0.0,7,Prices
+ranking,95,REALLN,0.0,5,Money and credit
+ranking,96,RETAILx,0.0,4,"Consumption, orders and inventories"
+ranking,97,RPI,0.0,1,Output and income
+ranking,98,S&P 500,0.0,8,Stock market
+ranking,99,SRVPRD,0.0,2,Labor market
+ranking,100,T10YFFM,0.0,6,Interest and exchange rates
+ranking,101,T1YFFM,0.0,6,Interest and exchange rates
+ranking,102,T5YFFM,0.0,6,Interest and exchange rates
+ranking,103,TB3MS,0.0,6,Interest and exchange rates
+ranking,104,TB6MS,0.0,6,Interest and exchange rates
+ranking,105,TOTRESNS,0.0,5,Money and credit
+ranking,106,UEMP15OV,0.0,2,Labor market
+ranking,107,UEMP15T26,0.0,2,Labor market
+ranking,108,UEMP27OV,0.0,2,Labor market
+ranking,109,UEMP5TO14,0.0,2,Labor market
+ranking,110,UEMPLT5,0.0,2,Labor market
+ranking,111,UEMPMEAN,0.0,2,Labor market
+ranking,112,UNRATE,0.0,2,Labor market
+ranking,113,USCONS,0.0,2,Labor market
+ranking,114,USFIRE,0.0,2,Labor market
+ranking,115,USGOVT,0.0,2,Labor market
+ranking,116,USWTRADE,0.0,2,Labor market
+ranking,117,W875RX1,0.0,1,Output and income
+ranking,118,WPSFD49207,0.0,7,Prices
+ranking,119,WPSFD49502,0.0,7,Prices
+ranking,120,WPSID61,0.0,7,Prices
+ranking,121,WPSID62,0.0,7,Prices

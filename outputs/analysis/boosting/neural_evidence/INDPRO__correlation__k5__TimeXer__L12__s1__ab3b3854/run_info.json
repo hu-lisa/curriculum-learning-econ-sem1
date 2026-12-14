@@ -1,0 +1,18 @@
+{
+  "run_id": "INDPRO__correlation__k5__TimeXer__L12__s1__ab3b3854",
+  "experiment": "boosting_indpro_preliminary",
+  "git_commit": "343a65cea262ca935e4eea1fb59c6710a697f44a",
+  "started_at": "2026-12-14T18:29:12.853408",
+  "finished_at": "2026-12-14T18:29:13.299941",
+  "train_seconds": 0.430264949798584,
+  "total_seconds": 0.446533,
+  "device": "cpu",
+  "basicts_md5": "813d42605a18ceee743e94aeda3b3501",
+  "packages": {
+    "fredpipe": "0.1.0",
+    "basicts": "1.1.0",
+    "torch": "2.12.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0"
+  }
+}

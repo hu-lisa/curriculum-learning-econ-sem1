@@ -1,0 +1,122 @@
+order,mnemonic,score,group_id,group_name
+1,AAA,,6,Interest and exchange rates
+2,AAAFFM,,6,Interest and exchange rates
+3,AMDMNOx,,4,"Consumption, orders and inventories"
+4,AMDMUOx,,4,"Consumption, orders and inventories"
+5,AWHMAN,,2,Labor market
+6,AWOTMAN,,2,Labor market
+7,BAA,,6,Interest and exchange rates
+8,BAAFFM,,6,Interest and exchange rates
+9,BOGMBASE,,5,Money and credit
+10,BUSINVx,,4,"Consumption, orders and inventories"
+11,BUSLOANS,,5,Money and credit
+12,CE16OV,,2,Labor market
+13,CES0600000007,,2,Labor market
+14,CES0600000008,,2,Labor market
+15,CES1021000001,,2,Labor market
+16,CES2000000008,,2,Labor market
+17,CES3000000008,,2,Labor market
+18,CLAIMSx,,2,Labor market
+19,CLF16OV,,2,Labor market
+20,CMRMTSPLx,,4,"Consumption, orders and inventories"
+21,COMPAPFFx,,6,Interest and exchange rates
+22,CONSPI,,5,Money and credit
+23,CP3Mx,,6,Interest and exchange rates
+24,CPIAPPSL,,7,Prices
+25,CPIAUCSL,,7,Prices
+26,CPIMEDSL,,7,Prices
+27,CPITRNSL,,7,Prices
+28,CPIULFSL,,7,Prices
+29,CUMFNS,,1,Output and income
+30,CUSR0000SA0L2,,7,Prices
+31,CUSR0000SA0L5,,7,Prices
+32,CUSR0000SAC,,7,Prices
+33,CUSR0000SAD,,7,Prices
+34,CUSR0000SAS,,7,Prices
+35,DDURRG3M086SBEA,,7,Prices
+36,DMANEMP,,2,Labor market
+37,DNDGRG3M086SBEA,,7,Prices
+38,DPCERA3M086SBEA,,4,"Consumption, orders and inventories"
+39,DSERRG3M086SBEA,,7,Prices
+40,DTCOLNVHFNM,,5,Money and credit
+41,DTCTHFNM,,5,Money and credit
+42,EXCAUSx,,6,Interest and exchange rates
+43,EXJPUSx,,6,Interest and exchange rates
+44,EXSZUSx,,6,Interest and exchange rates
+45,EXUSUKx,,6,Interest and exchange rates
+46,FEDFUNDS,,6,Interest and exchange rates
+47,GS1,,6,Interest and exchange rates
+48,GS10,,6,Interest and exchange rates
+49,GS5,,6,Interest and exchange rates
+50,HOUST,,3,Housing
+51,HOUSTMW,,3,Housing
+52,HOUSTNE,,3,Housing
+53,HOUSTS,,3,Housing
+54,HOUSTW,,3,Housing
+55,HWI,,2,Labor market
+56,HWIURATIO,,2,Labor market
+57,INVEST,,5,Money and credit
+58,IPB51222S,,1,Output and income
+59,IPBUSEQ,,1,Output and income
+60,IPCONGD,,1,Output and income
+61,IPDCONGD,,1,Output and income
+62,IPDMAT,,1,Output and income
+63,IPFINAL,,1,Output and income
+64,IPFPNSS,,1,Output and income
+65,IPFUELS,,1,Output and income
+66,IPMANSICS,,1,Output and income
+67,IPMAT,,1,Output and income
+68,IPNCONGD,,1,Output and income
+69,IPNMAT,,1,Output and income
+70,ISRATIOx,,4,"Consumption, orders and inventories"
+71,M1SL,,5,Money and credit
+72,M2REAL,,5,Money and credit
+73,M2SL,,5,Money and credit
+74,MANEMP,,2,Labor market
+75,NDMANEMP,,2,Labor market
+76,NONBORRES,,5,Money and credit
+77,NONREVSL,,5,Money and credit
+78,OILPRICEx,,7,Prices
+79,PAYEMS,,2,Labor market
+80,PCEPI,,7,Prices
+81,PERMIT,,3,Housing
+82,PERMITMW,,3,Housing
+83,PERMITNE,,3,Housing
+84,PERMITS,,3,Housing
+85,PERMITW,,3,Housing
+86,PPICMM,,7,Prices
+87,REALLN,,5,Money and credit
+88,RETAILx,,4,"Consumption, orders and inventories"
+89,RPI,,1,Output and income
+90,S&P 500,,8,Stock market
+91,S&P PE ratio,,8,Stock market
+92,S&P div yield,,8,Stock market
+93,SRVPRD,,2,Labor market
+94,T10YFFM,,6,Interest and exchange rates
+95,T1YFFM,,6,Interest and exchange rates
+96,T5YFFM,,6,Interest and exchange rates
+97,TB3MS,,6,Interest and exchange rates
+98,TB3SMFFM,,6,Interest and exchange rates
+99,TB6MS,,6,Interest and exchange rates
+100,TB6SMFFM,,6,Interest and exchange rates
+101,TOTRESNS,,5,Money and credit
+102,UEMP15OV,,2,Labor market
+103,UEMP15T26,,2,Labor market
+104,UEMP27OV,,2,Labor market
+105,UEMP5TO14,,2,Labor market
+106,UEMPLT5,,2,Labor market
+107,UEMPMEAN,,2,Labor market
+108,UNRATE,,2,Labor market
+109,USCONS,,2,Labor market
+110,USFIRE,,2,Labor market
+111,USGOOD,,2,Labor market
+112,USGOVT,,2,Labor market
+113,USTPU,,2,Labor market
+114,USTRADE,,2,Labor market
+115,USWTRADE,,2,Labor market
+116,VIXCLSx,,8,Stock market
+117,W875RX1,,1,Output and income
+118,WPSFD49207,,7,Prices
+119,WPSFD49502,,7,Prices
+120,WPSID61,,7,Prices
+121,WPSID62,,7,Prices

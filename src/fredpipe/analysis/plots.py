@@ -213,3 +213,74 @@ def plot_rmse_vs_k(by: pd.DataFrame, primary: dict, target: str, path_out: Path)
     fig.tight_layout()
     fig.savefig(path_out, dpi=150, bbox_inches="tight")
     plt.close(fig)
+
+
+VIEW_COLOURS = {  # fixed per entity (dtw_levels keeps v1's dtw colour)
+    "dtw_levels": PALETTE[0],
+    "dtw_transformed": PALETTE[6],
+    "correlation": PALETTE[1],
+    "target_only": PALETTE[3],
+}
+
+
+def plot_rmse_vs_k_views(curves: dict, target: str, path_out: Path) -> None:
+    """v1 vs v1t: mean test RMSE vs k, one panel per period (overall, COVID excluded).
+
+    DTW on levels (v1) and on the transformed view (v1t) with ±1 se bars, correlation, the
+    random-k 10–90% band of draw means and their mean, target_only and AR as flat lines. Log x
+    from k = 1 (k = 0 is the target_only line). Styling as :func:`plot_rmse_vs_k`.
+    """
+    periods = list(curves)
+    fig, axes = plt.subplots(1, len(periods), figsize=(7.2 * len(periods), 5.2), squeeze=False)
+    for ax, period in zip(axes[0], periods, strict=True):
+        c = curves[period]
+        _style(ax)
+        band = c["band"][c["band"].n_selected > 0]
+        if len(band):
+            ax.fill_between(
+                band["n_selected"],
+                band["rmse_p10_draws"],
+                band["rmse_p90_draws"],
+                color=GREY,
+                alpha=0.22,
+                lw=0,
+                label="random-k, 10–90% of draws",
+            )
+            ax.plot(
+                band["n_selected"],
+                band["rmse_mean"],
+                color=GREY,
+                lw=1.6,
+                marker="o",
+                ms=4,
+                label="random-k, mean of draws",
+            )
+        for name, label in (("correlation", "correlation"),
+                            ("dtw_levels", "DTW levels (v1, ±1 se)"),
+                            ("dtw_transformed", "DTW transformed (v1t, ±1 se)")):  # fmt: skip
+            line = c[name][c[name].n_selected > 0]
+            if not len(line):
+                continue
+            kw = {}
+            if name != "correlation":
+                kw = {"yerr": line["rmse_se"].fillna(0), "capsize": 3, "elinewidth": 1}
+            marker = "s" if name == "dtw_transformed" else "o"  # second cue besides hue
+            ax.errorbar(line["n_selected"], line["rmse_mean"], color=VIEW_COLOURS[name], lw=2,
+                        marker=marker, ms=5, label=label, **kw)  # fmt: skip
+        if np.isfinite(c["target_only"]):
+            ax.axhline(c["target_only"], color=VIEW_COLOURS["target_only"], lw=1.4,
+                       label=f"target_only, k=0 ({c['target_only']:.4g})")  # fmt: skip
+        if np.isfinite(c["ar"]):
+            ax.axhline(c["ar"], color=TEXT, ls="--", lw=1.1, label=f"AR benchmark ({c['ar']:.4g})")
+        ax.set_xscale("log")
+        ticks = sorted({float(v) for v in c["dtw_levels"]["n_selected"] if v > 0})
+        ax.set_xticks(ticks, [str(int(t)) for t in ticks], fontsize=8)
+        ax.minorticks_off()
+        ax.set_xlabel("k = number of extra series (log scale)", color=TEXT, fontsize=10)
+        ax.set_ylabel("test RMSE, mean over seeds", color=TEXT, fontsize=10)
+        title = "overall" if period == "overall" else "COVID excluded (2020-03..2021-06 dropped)"
+        ax.set_title(f"{target}: {title}", color=TEXT, fontsize=11, loc="left")
+    axes[0][0].legend(frameon=False, fontsize=8, loc="best")
+    fig.tight_layout()
+    fig.savefig(path_out, dpi=150, bbox_inches="tight")
+    plt.close(fig)

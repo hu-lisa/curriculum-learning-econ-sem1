@@ -25,7 +25,7 @@
 │       ├── dtw-v1.md             # DTW experiment v1 (Q1 group alignment, Q2 cutoff); never edited
 │       └── dtw-v1t.md            # DTW experiment v1t: v1 with D1 dtw.view → transformed; never edited
 ├── pyproject.toml                # package "fredpipe", Python >=3.10
-├── .gitignore                    # ignores outputs/, data/raw/*.csv (except a README)
+├── .gitignore                    # ignores outputs/ except outputs/analysis/; data/raw/*.csv (except a README)
 ├── configs/
 │   ├── defaults.yaml             # every setting with its default value + comment
 │   └── experiments/
@@ -100,7 +100,7 @@
 │   ├── test_dataset_build.py
 │   ├── test_metrics.py
 │   └── test_smoke_end_to_end.py  # runs configs/experiments/smoke_test.yaml on synthetic data
-└── outputs/                      # created at run time, gitignored (layout in §5)
+└── outputs/                      # created at run time, gitignored except analysis/ (layout in §5)
 ```
 
 ---

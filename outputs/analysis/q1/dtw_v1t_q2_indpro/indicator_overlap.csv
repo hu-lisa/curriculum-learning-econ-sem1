@@ -1,0 +1,7 @@
+measure,role,n_indicators_kept,n_series,n_cross_group_pairs,n_pairs_with_indicator,observed_share,expected_share_random_pairs,indicators_in_pairs
+dtw,coincident,4,122,16,1,0.0625,0.0647608725105,CMRMTSPLx
+dtw,leading,5,122,16,0,0.0,0.08061238314591523,
+dtw,leading or coincident,9,122,16,1,0.0625,0.1426635957187372,CMRMTSPLx
+correlation,coincident,4,122,9,0,0.0,0.0647608725105,
+correlation,leading,5,122,9,1,0.1111111111111111,0.08061238314591523,CLAIMSx
+correlation,leading or coincident,9,122,9,1,0.1111111111111111,0.1426635957187372,CLAIMSx

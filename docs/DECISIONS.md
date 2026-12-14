@@ -156,6 +156,8 @@ Choices made while building the DTW experiment. The design file itself is frozen
   - `--v1-q2` / `--v1t-q2` point to a Q2 folder whose name differs from the run folder's (v1's Q2 output is in `analysis/q2/main_v1_q2_indpro`, the config's old `name`, while its runs are in `runs/dtw_v1_q2_indpro`).
 - **2026-12-14: Q1 and Q2 summary headings name the experiment.** The headings were "DTW experiment v1: …". They now read "DTW experiment <name>: …", and the design line says the analysis rules are those of `dtw-v1.md`, which follow-ups such as `dtw-v1t.md` keep. Without this change, v1t's summaries would carry v1's heading. No statistic changes.
 
+- **2026-12-14: `outputs/analysis/` is committed.** At the user's request, the experiment analyses (Q1, Q2 and the v1 vs v1t comparison: summaries, CSV tables, JSON, plots; about 3 MB) are un-ignored so that the results are versioned with the code that produced them. Runs, checkpoints, cache, logs, `results/` and `reports/` stay ignored. v1's Q1 and Q2 folders keep the config's name (`main_v1_q2_indpro`); its run folder is `runs/dtw_v1_q2_indpro`.
+
 ## Proposed spec changes
 
 - **A longer test window for recession claims.** Two recession months cannot support a claim either way.

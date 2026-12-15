@@ -1,7 +1,7 @@
 # fredpipe: a shared pipeline for testing "which series should we train with?"
 
 **For:** VIP team members, and the AI assistants they use to extend this repo.
-**Status:** pipeline as on `main`, 2026-12-15. Exact interfaces and file formats are in [`docs/SPEC.md`](docs/SPEC.md) (v1.2). Every choice the spec left open, and every place BasicTS 1.1.0 behaves differently from what you might expect, is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+**Status:** pipeline as on `main`, 2026-12-15. Exact interfaces and file formats are in [`docs/SPEC.md`](docs/SPEC.md) (v1.3). Every choice the spec left open, and every place BasicTS 1.1.0 behaves differently from what you might expect, is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 > **Where are the results?** This branch (`main`) holds the shared pipeline only. **Each person's experiments, configs and results are stored on their own branch** (for example `lisa-dtw`, `fardin-pca+hierarchical_pooling`, `jayden-instancespace`, `aprameya/componentwise-boosting`). Check out a branch to see that person's work. See [section 9](#9-branches-and-where-results-live).
 
@@ -51,13 +51,13 @@ pytest                           # install check + contract tests (under a minut
 python scripts/run.py configs/experiments/smoke_test.yaml   # ~2 min CPU sanity run
 ```
 
-- Main dependencies (installed for you): `basicts==1.1.0` (pinned, because the pipeline relies on its exact behaviour), `torch`, `numpy`, `pandas>=2.0`, `pyyaml`, `pyarrow`, `scipy`, `matplotlib`.
+- Main dependencies (installed for you): `basicts==1.1.0` (pinned, because the pipeline relies on its exact behaviour), `torch`, `numpy`, `pandas>=2.0`, `pyyaml`, `pyarrow`, `scipy`, `matplotlib`, `scikit-learn`, `threadpoolctl`.
 - The data vintage the committed configs use, `data/raw/fred-md-2026-11.csv`, is **already in the repo**. You only need to download anything if you want a different vintage (see [`data/raw/README.md`](data/raw/README.md)).
 - Set `FREDPIPE_NO_NUMBA=1` to force the plain NumPy DTW code even when numba is installed.
 
 ## 4. Running an experiment
 
-Every experiment is one YAML file in `configs/experiments/`. There are five scripts:
+Every experiment is one YAML file in `configs/experiments/`. There are six scripts:
 
 | Script | What it does | Trains? |
 |---|---|---|
@@ -66,8 +66,9 @@ Every experiment is one YAML file in `configs/experiments/`. There are five scri
 | `scripts/q1_group_alignment.py <experiment.yaml>` | DTW analysis: full pairwise DTW and correlation distance matrices, tested against the FRED-MD groups | No |
 | `scripts/q2_cutoff_analysis.py <experiment_name>` | DTW analysis: where adding more series stops helping, with Diebold–Mariano tests | No |
 | `scripts/dtw_view_comparison.py --v1 <name> --v1t <name>` | DTW analysis: puts two finished experiments side by side (DTW on levels vs transformed) | No |
+| `scripts/inspect_ar_sharing.py <experiment.yaml> --out DIR [--k 5]` | AR-sharing diagnostics on training months: candidate scores, eligibility, and the top-k pools of `ar_sharing`, `ar_shared_slopes`, `correlation` and each `random_k` draw | No |
 
-Note that `run.py` and `q1_group_alignment.py` take the **YAML path**, while the others take the experiment's **`name`** (the `name:` field inside the YAML).
+Note that `run.py`, `q1_group_alignment.py` and `inspect_ar_sharing.py` take the **YAML path**, while the others take the experiment's **`name`** (the `name:` field inside the YAML).
 
 ### `scripts/run.py` options
 
@@ -146,7 +147,17 @@ Built-in selectors and their parameters:
 | `correlation` | ranking | `view`, `absolute` |
 | `dtw` | ranking | `view`, `scaling`, `distance`, `fw_weights`, `fw_mode`, `nonpositive`, `window`, `normalize`, `lookback_years`, `save_paths_top_n` (all explained in `configs/defaults.yaml` and SPEC §3.4) |
 
-Committed example configs in `configs/experiments/`: `smoke_test.yaml` (tiny sanity run), `dtw_indpro_k_sweep.yaml`, `dtw_v1_q2_indpro.yaml` and `dtw_v1t_q2_indpro.yaml` (the DTW experiments, designs in `docs/experiments/`). Copy one as a starting point.
+Team members' selectors also on `main` (design notes in [`docs/experiments/`](docs/experiments/); parameters and defaults in each selector's `default_params`):
+
+| Selector | Kind | What it does | Parameters |
+|---|---|---|---|
+| `ar_sharing` | ranking | Ranks candidates by how much partially pooling their AR slopes with the target's lowers the target's AR forecast MAE in held-out blocks of training months (levels view) | `lags`, `n_blocks`, `block_months`, `min_fit_rows`, `outliers`, `ridge_strength`, `pooling_strength` |
+| `ar_shared_slopes` | ranking | As `ar_sharing`, but each pair shares one slope vector and keeps its own intercepts | as `ar_sharing`, without `pooling_strength` |
+| `pca_lasso` | subset | PCA common-component ranking plus residual LASSO; picks `common_k` + `idiosyncratic_k` + `both_k` series, optionally capped by pairwise correlation | `n_factors`, `scoring_horizons`, `cv_splits`, `common_k`, `idiosyncratic_k`, `both_k`, `correlation_cap` |
+| `scaled_pca_lasso` | subset | As `pca_lasso`, with each standardised candidate reweighted by its own training-only predictive slope (scaled PCA) | as `pca_lasso` |
+| `random_capped` | ranking (random) | The same random order as `random_k` for each draw, filtered so no two kept series have absolute correlation above `correlation_cap` | `n_draws`, `correlation_cap` |
+
+Committed example configs in `configs/experiments/`: `smoke_test.yaml` (tiny sanity run), `dtw_indpro_k_sweep.yaml`, `dtw_v1_q2_indpro.yaml` and `dtw_v1t_q2_indpro.yaml` (the DTW experiments, designs in `docs/experiments/`). Copy one as a starting point. `docs/experiments/` also holds the AR-sharing and PCA-LASSO design notes (`ar-sharing-indpro.md`, `pca-lasso-indpro.md`).
 
 ## 6. What the pipeline writes
 
@@ -251,7 +262,7 @@ src/fredpipe/
   config.py                     # YAML loading, merging and validation
   pipeline.py, stages.py        # planning and running the sweep
   data/                         # load, clean, transform, split, panel
-  selection/                    # selector contract, registry, cache, cutoff, baselines/, dtw/
+  selection/                    # selector contract, registry, cache, cutoff, baselines/, dtw/, ar_sharing/, pca_lasso/
   build/                        # BasicTS dataset and config build
   models/                       # fredpipe's own models (SmallMLP)
   train/                        # one training run

@@ -16,6 +16,8 @@ dependencies = [
     "pyyaml",
     "pyarrow",
     "scipy",
+    "scikit-learn>=1.2",
+    "threadpoolctl",
     "matplotlib",
 ]
 

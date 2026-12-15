@@ -1,0 +1,12 @@
+# Select five auxiliaries by AR slope sharing, then use the team's pooled DLinear.
+name: ar_sharing_indpro_pilot
+data:
+  targets: [INDPRO]
+selection:
+  selector: [ar_sharing, ar_shared_slopes, correlation, random_k]
+  params:
+    ar_sharing: {pooling_strength: 0.5}
+    random_k: {n_draws: 20}
+  cutoff: {type: top_k, k: [0, 5]}
+dataset:
+  role: pooled

@@ -1,0 +1,68 @@
+family,period,k,comparison,n_months,dm_stat,alternative,p_raw,share_draws_above_dtw,p_holm,significant_5pct_holm
+1 dtw vs target_only,overall,1,dtw k=1 vs target_only,204,-0.7814032793678984,two-sided,0.43547570393606655,,1.0,False
+2 dtw vs random_k,overall,1,dtw k=1 vs mean of 20 random draws,204,-0.9491810219713909,two-sided,0.34365717425120845,0.95,1.0,False
+1 dtw vs target_only,overall,2,dtw k=2 vs target_only,204,-0.125108329624659,two-sided,0.9005615957930222,,1.0,False
+2 dtw vs random_k,overall,2,dtw k=2 vs mean of 20 random draws,204,-0.8906906351409488,two-sided,0.37414957125641446,1.0,1.0,False
+1 dtw vs target_only,overall,3,dtw k=3 vs target_only,204,-0.4688049513589796,two-sided,0.6397121084634455,,1.0,False
+2 dtw vs random_k,overall,3,dtw k=3 vs mean of 20 random draws,204,-1.0952745384465794,two-sided,0.274694145704288,0.95,1.0,False
+1 dtw vs target_only,overall,5,dtw k=5 vs target_only,204,0.3236278852239958,two-sided,0.746552934187477,,1.0,False
+2 dtw vs random_k,overall,5,dtw k=5 vs mean of 20 random draws,204,-0.5155485423368327,two-sided,0.606730757439415,0.7,1.0,False
+1 dtw vs target_only,overall,7,dtw k=7 vs target_only,204,0.7770970664870211,two-sided,0.4380061106169238,,1.0,False
+2 dtw vs random_k,overall,7,dtw k=7 vs mean of 20 random draws,204,0.33935460387828925,two-sided,0.7346934241681292,0.4,1.0,False
+1 dtw vs target_only,overall,10,dtw k=10 vs target_only,204,0.9646415441600028,two-sided,0.3358721197846754,,1.0,False
+2 dtw vs random_k,overall,10,dtw k=10 vs mean of 20 random draws,204,1.1074536354857012,two-sided,0.2694083442392544,0.45,1.0,False
+1 dtw vs target_only,overall,15,dtw k=15 vs target_only,204,0.8176967168250768,two-sided,0.41448909266563994,,1.0,False
+2 dtw vs random_k,overall,15,dtw k=15 vs mean of 20 random draws,204,-0.4572844539984903,two-sided,0.6479556014483027,0.6,1.0,False
+1 dtw vs target_only,overall,20,dtw k=20 vs target_only,204,1.058312215731294,two-sided,0.2911708172298559,,1.0,False
+2 dtw vs random_k,overall,20,dtw k=20 vs mean of 20 random draws,204,0.8253620733986374,two-sided,0.41013493033171206,0.3,1.0,False
+1 dtw vs target_only,overall,30,dtw k=30 vs target_only,204,1.1507923437356624,two-sided,0.2511714024649019,,1.0,False
+2 dtw vs random_k,overall,30,dtw k=30 vs mean of 20 random draws,204,1.4186281906724378,two-sided,0.15754088395605473,0.35,1.0,False
+1 dtw vs target_only,overall,40,dtw k=40 vs target_only,204,1.292073196950545,two-sided,0.19780076126758558,,1.0,False
+2 dtw vs random_k,overall,40,dtw k=40 vs mean of 20 random draws,204,1.3446570728105458,two-sided,0.18023650794832055,0.1,1.0,False
+1 dtw vs target_only,overall,60,dtw k=60 vs target_only,204,1.4368837149408717,two-sided,0.15229048814583104,,1.0,False
+2 dtw vs random_k,overall,60,dtw k=60 vs mean of 20 random draws,204,1.392275551020157,two-sided,0.1653622477325207,0.0,1.0,False
+1 dtw vs target_only,overall,80,dtw k=80 vs target_only,204,1.335679365169423,two-sided,0.18314968436218765,,1.0,False
+2 dtw vs random_k,overall,80,dtw k=80 vs mean of 20 random draws,204,1.2793019260505492,two-sided,0.20225107894931413,0.0,1.0,False
+1 dtw vs target_only,overall,all,dtw k=all vs target_only,204,0.8235461809054341,two-sided,0.41116393108113664,,1.0,False
+2 dtw vs random_k,overall,all,dtw k=all vs mean of 20 random draws,204,0.46080864191537074,two-sided,0.645429187780755,0.5,1.0,False
+3 best_k vs larger k,overall,2,dtw k=2 worse than best k=1,204,0.45194087369748287,greater,0.3258970466085831,,1.0,False
+3 best_k vs larger k,overall,3,dtw k=3 worse than best k=1,204,-0.29289038894071445,greater,0.6150474473999921,,1.0,False
+3 best_k vs larger k,overall,5,dtw k=5 worse than best k=1,204,0.46269865933200455,greater,0.3220379845958573,,1.0,False
+3 best_k vs larger k,overall,7,dtw k=7 worse than best k=1,204,0.9286130600350742,greater,0.17709624852348668,,1.0,False
+3 best_k vs larger k,overall,10,dtw k=10 worse than best k=1,204,1.0768103774225428,greater,0.14142149971507653,,1.0,False
+3 best_k vs larger k,overall,15,dtw k=15 worse than best k=1,204,0.9108751301641811,greater,0.18172074878190114,,1.0,False
+3 best_k vs larger k,overall,20,dtw k=20 worse than best k=1,204,1.1154247952678313,greater,0.13299356163041837,,1.0,False
+3 best_k vs larger k,overall,30,dtw k=30 worse than best k=1,204,1.2171181280314478,greater,0.11248616065285193,,1.0,False
+3 best_k vs larger k,overall,40,dtw k=40 worse than best k=1,204,1.3186149438326213,greater,0.0943917906470951,,0.9763591952754102,False
+3 best_k vs larger k,overall,60,dtw k=60 worse than best k=1,204,1.4442803138165317,greater,0.07510089177380061,,0.9012107012856073,False
+3 best_k vs larger k,overall,80,dtw k=80 worse than best k=1,204,1.3531275375215965,greater,0.08875992684321911,,0.9763591952754102,False
+3 best_k vs larger k,overall,all,dtw k=all worse than best k=1,204,0.927382568208402,greater,0.17741461504734665,,1.0,False
+1 dtw vs target_only,covid_excluded,1,dtw k=1 vs target_only,188,-1.0109325269969345,two-sided,0.31335499089044666,,1.0,False
+2 dtw vs random_k,covid_excluded,1,dtw k=1 vs mean of 20 random draws,188,-0.3060870880795985,two-sided,0.7598788401721924,0.75,1.0,False
+1 dtw vs target_only,covid_excluded,2,dtw k=2 vs target_only,188,-1.4892301287332166,two-sided,0.13811136237973812,,1.0,False
+2 dtw vs random_k,covid_excluded,2,dtw k=2 vs mean of 20 random draws,188,-0.1870069718172844,two-sided,0.8518579027601778,0.75,1.0,False
+1 dtw vs target_only,covid_excluded,3,dtw k=3 vs target_only,188,-1.5926924448477964,two-sided,0.11291812071336366,,1.0,False
+2 dtw vs random_k,covid_excluded,3,dtw k=3 vs mean of 20 random draws,188,-0.1084071608017386,two-sided,0.9137889526445241,0.6,1.0,False
+1 dtw vs target_only,covid_excluded,5,dtw k=5 vs target_only,188,-0.44182701694244375,two-sided,0.6591248943727153,,1.0,False
+2 dtw vs random_k,covid_excluded,5,dtw k=5 vs mean of 20 random draws,188,0.9958342549671124,two-sided,0.32061752375896585,0.35,1.0,False
+1 dtw vs target_only,covid_excluded,7,dtw k=7 vs target_only,188,-0.0912842173510179,two-sided,0.9273644673712572,,1.0,False
+2 dtw vs random_k,covid_excluded,7,dtw k=7 vs mean of 20 random draws,188,1.6956771130122295,two-sided,0.09161128743910184,0.35,1.0,False
+1 dtw vs target_only,covid_excluded,10,dtw k=10 vs target_only,188,-0.3888558736986216,two-sided,0.6978251672917447,,1.0,False
+2 dtw vs random_k,covid_excluded,10,dtw k=10 vs mean of 20 random draws,188,1.6588192114208185,two-sided,0.09882852444749796,0.3,1.0,False
+1 dtw vs target_only,covid_excluded,15,dtw k=15 vs target_only,188,-1.5252892721668252,two-sided,0.12887644143535895,,1.0,False
+2 dtw vs random_k,covid_excluded,15,dtw k=15 vs mean of 20 random draws,188,0.2104914561166675,two-sided,0.8335133000979774,0.85,1.0,False
+1 dtw vs target_only,covid_excluded,20,dtw k=20 vs target_only,188,-1.3219462387749221,two-sided,0.18780085542163494,,1.0,False
+2 dtw vs random_k,covid_excluded,20,dtw k=20 vs mean of 20 random draws,188,0.03348706986618212,two-sided,0.9733218930878885,0.9,1.0,False
+1 dtw vs target_only,covid_excluded,30,dtw k=30 vs target_only,188,-1.0014161334089244,two-sided,0.3179197241725793,,1.0,False
+2 dtw vs random_k,covid_excluded,30,dtw k=30 vs mean of 20 random draws,188,0.1701838810597335,two-sided,0.8650495071798356,0.85,1.0,False
+1 dtw vs target_only,covid_excluded,40,dtw k=40 vs target_only,188,-1.151063028117055,two-sided,0.2511759762497358,,1.0,False
+2 dtw vs random_k,covid_excluded,40,dtw k=40 vs mean of 20 random draws,188,-0.25600681925601704,two-sided,0.7982269697491815,1.0,1.0,False
+1 dtw vs target_only,covid_excluded,60,dtw k=60 vs target_only,188,0.27272818803220616,two-sided,0.7853630953297812,,1.0,False
+2 dtw vs random_k,covid_excluded,60,dtw k=60 vs mean of 20 random draws,188,0.6875125943413041,two-sided,0.49261159132940247,0.05,1.0,False
+1 dtw vs target_only,covid_excluded,80,dtw k=80 vs target_only,188,-0.2935355913650136,two-sided,0.7694383148645332,,1.0,False
+2 dtw vs random_k,covid_excluded,80,dtw k=80 vs mean of 20 random draws,188,0.4222665716045982,two-sided,0.6733155499656098,0.2,1.0,False
+1 dtw vs target_only,covid_excluded,all,dtw k=all vs target_only,188,-0.5751958555291806,two-sided,0.5658502819628025,,1.0,False
+2 dtw vs random_k,covid_excluded,all,dtw k=all vs mean of 20 random draws,188,-0.003780811850559241,two-sided,0.9969873860554422,0.35,1.0,False
+3 best_k vs larger k,covid_excluded,60,dtw k=60 worse than best k=40,188,1.8847700249685646,greater,0.03050605702308978,,0.09145933664138681,False
+3 best_k vs larger k,covid_excluded,80,dtw k=80 worse than best k=40,188,1.885058782408425,greater,0.030486445547128933,,0.09145933664138681,False
+3 best_k vs larger k,covid_excluded,all,dtw k=all worse than best k=40,188,0.22720237637405188,greater,0.4102572888197856,,0.4102572888197856,False

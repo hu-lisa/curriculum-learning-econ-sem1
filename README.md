@@ -1,6 +1,6 @@
 # fredpipe: a shared pipeline for testing "which series should we train with?"
 
-**For:** VIP team members, and the AI assistants they use to extend this repo.
+**For:** VIP team members/instructors.
 **Status:** pipeline as on `main`, 2026-12-15. Exact interfaces and file formats are in [`docs/SPEC.md`](docs/SPEC.md) (v1.3). Every choice the spec left open, and every place BasicTS 1.1.0 behaves differently from what you might expect, is logged in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 > **Where are the results?** This branch (`main`) holds the shared pipeline only. **Each person's experiments, configs and results are stored on their own branch** (for example `lisa-dtw`, `fardin-pca+hierarchical_pooling`, `jayden-instancespace`, `aprameya/componentwise-boosting`). Check out a branch to see that person's work. See [section 9](#9-branches-and-where-results-live).
